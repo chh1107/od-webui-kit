@@ -225,12 +225,27 @@ def runtime_notes(
     return "\n".join(lines), warnings
 
 
-def rewrite_body(body: str, *, bundle_id: str, name: str, companions: list[str], paths: Paths) -> str:
+def rewrite_body(
+    body: str, *, bundle_id: str, name: str, companions: list[str], paths: Paths, shipped: dict[str, str] | None = None
+) -> str:
+    shipped = shipped or {}
     out = body
+    # OD-internal appendix for skill authors (saas-landing) is noise for students.
+    out = re.sub(r"\n-{3,}\n+## For skill authors reading this as a reference\n.*\Z", "\n", out, flags=re.S)
     out = re.sub(r"\.od-skills/" + re.escape(bundle_id) + r"/", paths.skill_dir(name) + "/", out)
     for cid in companions:
         out = re.sub(r"(?<![\w/])design-templates/" + re.escape(cid) + r"/", paths.companion(cid) + "/", out)
         out = re.sub(r"\]\(\.\./" + re.escape(cid) + r"/", f"]({paths.companion(cid)}/", out)
+        out = re.sub(r"(?<![\w/.])\.\./" + re.escape(cid) + r"/", paths.companion(cid) + "/", out)
+
+    # Sibling-bundle links: point at the shipped skill, or mark them unavailable.
+    def sibling(m: re.Match[str]) -> str:
+        label, sib, rest = m.group(1), m.group(2), m.group(3) or ""
+        if sib in shipped:
+            return f"[{label}]({paths.skill_dir(shipped[sib])}/{rest})"
+        return f"{label} (not included in this kit)"
+
+    out = re.sub(r"\[([^\]]+)\]\(\.\./([\w-]+)/([^)]*)\)", sibling, out)
     # Links to Open Design repo docs are dead after extraction; keep the text, drop the target.
     out = re.sub(r"\[([^\]]+)\]\((?:\.\./)+docs/[^)]+\)", r"\1 (Open Design docs)", out)
     out = re.sub(r"\[`?design-systems/([\w-]+)/DESIGN\.md`?\]\((?:\.\./)+design-systems/[\w-]+/DESIGN\.md\)",
@@ -251,6 +266,7 @@ def rewrite(
     brands: list[str] | None = None,
     default_design_system: str = "default",
     has_assets: bool = False,
+    shipped: dict[str, str] | None = None,
 ) -> RewriteResult:
     meta, body = frontmatter.parse(text)
     companions = companions or []
@@ -273,7 +289,9 @@ def rewrite(
         has_assets=has_assets,
     )
     warnings += w
-    new_body = rewrite_body(body.strip("\n"), bundle_id=bundle_id, name=name, companions=companions, paths=paths)
+    new_body = rewrite_body(
+        body.strip("\n"), bundle_id=bundle_id, name=name, companions=companions, paths=paths, shipped=shipped
+    )
 
     title = meta.get("en_name") or meta.get("name") or bundle_id
     header = [
