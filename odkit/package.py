@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, deckframework, frontmatter, rewrite
-from .curation import Curation
+from . import __version__, deckframework, frontmatter, rewrite, upstream
+from .curation import Curation, Extract
 
 # Open WebUI workspace skill limits (docs: Workspace > Skills > Supporting files)
 OWUI_FILE_LIMIT = 10 * 1024 * 1024
@@ -31,6 +31,7 @@ class BuildReport:
     design_systems: list[str] = field(default_factory=list)
     craft: list[str] = field(default_factory=list)
     companions: list[str] = field(default_factory=list)
+    upstreams: dict[str, dict] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -140,10 +141,50 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
     except deckframework.ExtractError as exc:
         report.warnings.append(f"deck framework extraction failed: {exc}")
 
+    # -- third-party upstreams -------------------------------------------------
+    usable_upstreams: set[str] = set()
+    for up in cur.upstreams.values():
+        st = upstream.status(up)
+        if st == "missing":
+            report.warnings.append(f"upstream {up.name} not fetched ({up.path}); run `python3 fetch.py` — its bundles are skipped")
+            continue
+        if st != "ok":
+            report.warnings.append(f"upstream {up.name} is at {st.split(':', 1)[1][:10]}, pinned {up.commit[:10]}; run `python3 fetch.py`")
+        usable_upstreams.add(up.name)
+        report.upstreams[up.name] = {"repo": up.repo, "commit": upstream.head(up.path), "pinned": up.commit}
+        lic = up.path / up.license
+        if lic.is_file():
+            (od_root / "licenses").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(lic, od_root / "licenses" / f"{up.name}-{lic.name}")
+        else:
+            report.warnings.append(f"upstream {up.name}: licence file {up.license} not found")
+    for ex in cur.extracts:
+        if ex.upstream not in usable_upstreams:
+            continue
+        try:
+            text = extract_section(cur.upstreams[ex.upstream].path / ex.file, ex)
+        except ValueError as exc:
+            report.warnings.append(f"extract {ex.to}: {exc}")
+            continue
+        target = term / ex.to
+        target.parent.mkdir(parents=True, exist_ok=True)
+        up = cur.upstreams[ex.upstream]
+        target.write_text(
+            f"<!-- Extracted by od-webui-kit from {up.repo} {ex.file} @ {up.commit[:10]} "
+            f"(section \"{ex.start}\"). Licence: {cur.od_subdir}/licenses/{up.name}-{up.license}. -->\n\n"
+            + text.rstrip()
+            + "\n",
+            encoding="utf-8",
+        )
+
     # -- skills -----------------------------------------------------------
-    shipped = {b.id: f"{cur.name_prefix}{b.id}" for b in cur.bundles}
-    for b in cur.bundles:
-        bsrc = b.source_dir(src)
+    bundles = [b for b in cur.bundles if b.kind != "upstream" or b.upstream in usable_upstreams]
+    shipped = {b.id: f"{cur.name_prefix}{b.id}" for b in bundles}
+    for b in bundles:
+        bsrc = b.source_dir(src, cur.upstreams)
+        if not (bsrc / "SKILL.md").is_file():
+            report.warnings.append(f"{b.id}: no SKILL.md at {bsrc}; skipped")
+            continue
         text = (bsrc / "SKILL.md").read_text(encoding="utf-8")
         res = rewrite.rewrite(
             text,
@@ -157,12 +198,19 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             default_design_system=cur.default_design_system,
             has_assets=(bsrc / "assets").is_dir(),
             shipped=shipped,
+            origin=b.origin(cur.upstreams) if b.kind == "upstream" else None,
+            extra_notes=b.notes,
         )
         dst = skills_root / res.name
+        dst.mkdir(parents=True, exist_ok=True)
         copy_tree(bsrc, dst, b.exclude + ["SKILL.md"])
+        if b.kind == "upstream":
+            up = cur.upstreams[b.upstream]  # type: ignore[index]
+            if (up.path / up.license).is_file() and not (dst / "LICENSE").exists():
+                shutil.copy2(up.path / up.license, dst / "LICENSE")
         (dst / "SKILL.md").write_text(res.skill_md, encoding="utf-8")
         (dst / "od-meta.json").write_text(
-            json.dumps({"source": f"{b.kind}s/{b.id}", "frontmatter": res.od_meta}, indent=2, ensure_ascii=False, default=str)
+            json.dumps({"source": b.origin(cur.upstreams), "frontmatter": res.od_meta}, indent=2, ensure_ascii=False, default=str)
             + "\n",
             encoding="utf-8",
         )
@@ -174,7 +222,7 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         _check_owui_limits(res.name, dst, report)
         od = res.od_meta.get("od") or {}
         report.skills.append(
-            {"name": res.name, "source": b.id, "category": b.category, "mode": od.get("mode"), "description": res.description}
+            {"name": res.name, "source": b.origin(cur.upstreams), "category": b.category, "mode": od.get("mode"), "description": res.description}
         )
 
     # -- glue skills (hand-written, shipped verbatim) --------------------------
@@ -184,11 +232,19 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         for gdir in sorted(p for p in glue_dir.iterdir() if (p / "SKILL.md").is_file()):
             meta, _ = frontmatter.parse((gdir / "SKILL.md").read_text(encoding="utf-8"))
             name = meta.get("name") or gdir.name
+            needs = [term / rel for rel in cur.glue_requires.get(name, [])]
+            missing = [str(p.relative_to(term)) for p in needs if not p.exists()]
+            if missing:
+                report.warnings.append(f"{name}: skipped, missing {', '.join(missing)} (run `python3 fetch.py`)")
+                continue
             for f in copy_tree(gdir, skills_root / name, []):
                 _retarget_home(f, cur.home)
-            glue_entries.append(
-                {"name": name, "source": "glue", "category": "Start here", "mode": "studio", "description": meta.get("description", "")}
-            )
+            category = cur.glue_categories.get(name, "Start here")
+            entry = {"name": name, "source": "glue", "category": category, "mode": "studio", "description": meta.get("description", "")}
+            if category == "Start here":
+                glue_entries.append(entry)
+            else:
+                report.skills.append(entry)
         report.skills[:0] = glue_entries
         prompt = glue_dir / "system-prompt.md"
         if prompt.is_file():
@@ -221,10 +277,29 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         "design_systems": report.design_systems,
         "craft": report.craft,
         "companions": report.companions,
+        "upstreams": report.upstreams,
         "warnings": report.warnings,
     }
     (out / "build-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
+
+
+def extract_section(path: Path, ex: Extract) -> str:
+    """Return the lines from the heading line ``ex.start`` up to (not including) ``ex.end``."""
+    if not path.is_file():
+        raise ValueError(f"{path} not found")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        i = next(n for n, line in enumerate(lines) if line.strip() == ex.start.strip())
+    except StopIteration:
+        raise ValueError(f"start heading {ex.start!r} not found in {path.name}") from None
+    j = len(lines)
+    if ex.end:
+        try:
+            j = next(n for n in range(i + 1, len(lines)) if lines[n].strip() == ex.end.strip())
+        except StopIteration:
+            raise ValueError(f"end heading {ex.end!r} not found after start in {path.name}") from None
+    return "\n".join(lines[i:j])
 
 
 def _retarget_home(path: Path, home: str) -> None:

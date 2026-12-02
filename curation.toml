@@ -13,6 +13,7 @@
 #               as supporting folders under od/ (not as skills)
 #   brands      design systems this bundle hard-depends on (added automatically)
 #   exclude     glob patterns (relative to the bundle) to leave out
+#   notes       extra runtime-note bullets added to the generated skill
 #   description replaces the upstream description (Open WebUI uses it to decide
 #               when to load the skill; some upstream ones describe a demo topic)
 

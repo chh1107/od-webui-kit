@@ -104,6 +104,23 @@ class RewriteTests(unittest.TestCase):
         self.assertIn("docs (Open Design docs)", md)
         self.assertNotIn("](../", md)
 
+    def test_upstream_profile(self):
+        text = "---\nname: copywriting\ndescription: \"Write copy.\"\n---\n\n# Copywriting\n\nSee [refs](references/x.md).\n"
+        res = rewrite.rewrite(
+            text, bundle_id="copywriting", paths=PATHS, origin="https://example.org/repo skills/copywriting @ abc",
+            extra_notes=["**Extra:** do the thing."],
+        )
+        md = res.skill_md
+        self.assertIn("Packaged by od-webui-kit from https://example.org/repo", md)
+        self.assertIn("- **Extra:** do the thing.", md)
+        self.assertIn("](references/x.md)", md)  # upstream body untouched
+        self.assertNotIn("Ignore `<artifact>`", md)
+        self.assertNotIn("Design system:", md)
+        self.assertEqual(frontmatter.parse(md)[0]["name"], "od-copywriting")
+
+    def test_extra_notes_on_open_design_skill(self):
+        self.assertIn("- **Extra:** x", run(DASHBOARD, extra_notes=["**Extra:** x"]).skill_md)
+
     def test_custom_home(self):
         md = rewrite.rewrite(DASHBOARD, bundle_id="dashboard", paths=rewrite.Paths(home="/srv/u")).skill_md
         self.assertIn("/srv/u/od/design-systems", md)

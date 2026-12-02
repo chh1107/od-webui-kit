@@ -1,0 +1,71 @@
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from odkit import curation, package
+
+
+def load(text):
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "c.toml"
+        p.write_text(textwrap.dedent(text), encoding="utf-8")
+        return curation.load(p)
+
+
+class CurationTests(unittest.TestCase):
+    def test_upstream_bundle(self):
+        c = load(
+            """
+            [[upstream]]
+            name = "ms"
+            repo = "https://example.org/ms"
+            commit = "abc123"
+            [[bundle]]
+            id = "copywriting"
+            kind = "upstream"
+            upstream = "ms"
+            path = "skills/copywriting"
+            category = "Copy"
+            notes = ["n1"]
+            """
+        )
+        b = c.bundles[0]
+        self.assertEqual(b.source_dir(c.source, c.upstreams), c.upstreams["ms"].path / "skills/copywriting")
+        self.assertTrue(str(c.upstreams["ms"].path).endswith("vendor/ms"))
+        self.assertEqual(b.origin(c.upstreams), "https://example.org/ms skills/copywriting @ abc123")
+        self.assertEqual(b.notes, ["n1"])
+
+    def test_upstream_bundle_needs_known_upstream(self):
+        with self.assertRaises(curation.CurationError):
+            load('[[bundle]]\nid = "x"\nkind = "upstream"\nupstream = "nope"\npath = "p"\ncategory = "c"\n')
+
+    def test_path_only_for_upstream(self):
+        with self.assertRaises(curation.CurationError):
+            load('[[bundle]]\nid = "x"\nkind = "skill"\npath = "p"\ncategory = "c"\n')
+
+    def test_unknown_key(self):
+        with self.assertRaises(curation.CurationError):
+            load('[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\ncolour = "red"\n')
+
+    def test_extract_needs_known_upstream(self):
+        with self.assertRaises(curation.CurationError):
+            load('[[extract]]\nupstream = "nope"\nfile = "f"\nstart = "# A"\nto = "x.md"\n')
+
+
+class ExtractSectionTests(unittest.TestCase):
+    def test_section_bounds(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "s.md"
+            f.write_text("# Intro\nx\n## Keep\na\nb\n## Next\nc\n", encoding="utf-8")
+            ex = curation.Extract(upstream="u", file="s.md", start="## Keep", end="## Next", to="o.md")
+            self.assertEqual(package.extract_section(f, ex), "## Keep\na\nb")
+            ex.end = None
+            self.assertEqual(package.extract_section(f, ex), "## Keep\na\nb\n## Next\nc")
+            ex.start = "## Missing"
+            with self.assertRaises(ValueError):
+                package.extract_section(f, ex)
+
+
+if __name__ == "__main__":
+    unittest.main()
