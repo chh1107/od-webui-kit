@@ -12,7 +12,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from odkit import curation, deckframework, frontmatter, package
+from odkit import curation, deckframework, frontmatter, package, upstream
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = Path(os.environ.get("OD_SOURCE", ROOT.parent / "open-design")).expanduser().resolve()
@@ -55,10 +55,51 @@ class BuildTests(unittest.TestCase):
     def skill_dirs(self):
         return sorted(p for p in self.skills.iterdir() if p.is_dir())
 
+    def fetched(self, name):
+        return upstream.status(self.cur.upstreams[name]) != "missing"
+
     def test_every_bundle_and_glue_skill_built(self):
         names = {p.name for p in self.skill_dirs()}
-        expected = {f"{self.cur.name_prefix}{b.id}" for b in self.cur.bundles} | {"od-design-studio", "od-design-studio-de"}
+        expected = {
+            f"{self.cur.name_prefix}{b.id}"
+            for b in self.cur.bundles
+            if b.kind != "upstream" or self.fetched(b.upstream)
+        } | {"od-design-studio", "od-design-studio-de"}
+        if self.fetched("gstack"):
+            expected.add("od-design-audit")
         self.assertEqual(names, expected)
+
+    def test_upstream_skills(self):
+        ups = [b for b in self.cur.bundles if b.kind == "upstream" and self.fetched(b.upstream)]
+        if not ups:
+            self.skipTest("no upstream fetched (run fetch.py)")
+        for b in ups:
+            d = self.skills / f"{self.cur.name_prefix}{b.id}"
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=b.id):
+                self.assertTrue((d / "LICENSE").is_file())
+                self.assertIn(self.cur.upstreams[b.upstream].repo, text)
+                for note in b.notes:
+                    self.assertIn(note.strip()[:40], text)
+                for pat in b.exclude:
+                    top = pat.split("/")[0]
+                    self.assertFalse((d / top).exists(), pat)
+                meta = json.loads((d / "od-meta.json").read_text(encoding="utf-8"))
+                self.assertIn(self.cur.upstreams[b.upstream].commit[:10], meta["source"])
+
+    def test_extracts_are_clean_sections(self):
+        if not self.fetched("gstack"):
+            self.skipTest("gstack not fetched")
+        for ex in self.cur.extracts:
+            f = self.term / ex.to
+            with self.subTest(extract=ex.to):
+                self.assertTrue(f.is_file())
+                body = f.read_text(encoding="utf-8")
+                self.assertIn(ex.start, body)
+                if ex.end:
+                    self.assertNotIn(ex.end, body)
+                self.assertNotIn("AUTO-GENERATED", body)
+        self.assertTrue((self.od / "licenses" / "gstack-LICENSE").is_file())
 
     def test_skill_frontmatter_valid_for_open_webui(self):
         for d in self.skill_dirs():

@@ -35,9 +35,122 @@ od_subdir = "od"
 # Prefix for skill names so they group together in Open WebUI's `$` picker.
 name_prefix = "od-"
 
+# ------------------------------------------------------------ third parties
+# Skill repositories other than Open Design, each pinned to one commit.
+# `python3 fetch.py` checks them out under `path` (default vendor/<name>, not
+# committed); `python3 fetch.py --latest` shows whether a newer commit exists.
+# Bundles from them use kind = "upstream" with `upstream` and `path`.
+[[upstream]]
+name = "marketingskills"
+repo = "https://github.com/coreyhaines31/marketingskills"
+commit = "68882ca594fc09dccb6385118df4b06ded66a26e"
+
+[[upstream]]
+name = "superpowers"
+repo = "https://github.com/obra/superpowers"
+commit = "22f0b463e7a5e579904dd6211a520321035526f7"
+
+[[upstream]]
+name = "gstack"
+repo = "https://github.com/garrytan/gstack"
+commit = "a7ae510aa6c83711ed78a4904ede899ddc8beb93"
+
+# Plain-Markdown sections copied out of an upstream file (start heading up to,
+# not including, the end heading). Used by hand-written glue skills.
+[[extract]]
+upstream = "gstack"
+file = "design-review/SKILL.md"
+start = "### Design Audit Checklist (10 categories, ~80 items)"
+end = "## Phase 4: Interaction Flow Review"
+to = "od/references/gstack/design-audit-checklist.md"
+
+[[extract]]
+upstream = "gstack"
+file = "design-review/SKILL.md"
+start = "### Scoring System"
+end = "### Regression Output"
+to = "od/references/gstack/scoring.md"
+
+[[extract]]
+upstream = "gstack"
+file = "design-review/SKILL.md"
+start = "## Design Critique Format"
+end = "## Important Rules"
+to = "od/references/gstack/critique-format.md"
+
+[[extract]]
+upstream = "gstack"
+file = "design-review/SKILL.md"
+start = "### Design Hard Rules"
+end = "## Section index — Read each section when its situation applies"
+to = "od/references/gstack/design-hard-rules.md"
+
+[[extract]]
+upstream = "gstack"
+file = "design-review/sections/motion-review.md"
+start = "**Motion table**, gstack's one source of motion rules and numbers (`[id]` is the catalog tell a break files under):"
+end = "A full audit grades category 7 against this table. A `motion` run reviews the branch's motion code (rule 4 binds the audit only) and changes nothing:"
+to = "od/references/gstack/motion-table.md"
+
+# Hand-written skills in glue/. Default category is "Start here"; `requires`
+# lists build-output paths the skill needs (it is skipped when they're absent).
+[[glue]]
+name = "od-design-audit"
+category = "Research & review"
+requires = [
+  "od/references/gstack/design-audit-checklist.md",
+  "od/references/gstack/design-hard-rules.md",
+  "od/references/gstack/scoring.md",
+  "od/references/gstack/critique-format.md",
+  "od/references/gstack/motion-table.md",
+]
+
 [defaults]
 # Brand used when a student does not pick one.
 design_system = "default"
+
+# ------------------------------------------- strategy & copy (third party)
+[[bundle]]
+id = "brainstorming"
+kind = "upstream"
+upstream = "superpowers"
+path = "skills/brainstorming"
+category = "Strategy, ideas & copy"
+exclude = ["scripts/**", "visual-companion.md"]
+description = "Turn a rough idea (a product, feature, campaign, business or presentation) into a clear, agreed design brief before anything is built: asks focused questions, lays out two or three approaches with trade-offs, and writes a short brief for approval. Use when a student has an idea but not yet a clear brief."
+notes = [
+  "**Design doc location:** write it to `/home/user/projects/<slug>/brief.md` (no git commit, no `docs/superpowers/specs/`).",
+  "**After approval:** instead of invoking `superpowers:writing-plans`, continue with `od-design-studio` and the template skill that fits the brief.",
+  "**Builder check:** there is no sub-agent tool. Read `builder-check-prompt.md`, then review the brief yourself as that builder (the skill's \"Without a subagent tool\" case).",
+  "**Visual companion:** not shipped. When showing beats telling, build a quick wireframe with `od-wireframe-sketch` or `od-wireframe-greybox` in the project folder and point the student to the preview on port 8080.",
+]
+
+[[bundle]]
+id = "copywriting"
+kind = "upstream"
+upstream = "marketingskills"
+path = "skills/copywriting"
+category = "Strategy, ideas & copy"
+exclude = ["evals/**"]
+description = "Write or rewrite marketing page copy (homepage, landing, pricing, feature, about) and decide which headline, promise and message to lead with. Diagnoses the input first, keeps claims supportable (flags missing proof as [NEED: …]) and avoids AI-sounding phrasing."
+notes = [
+  "**Product context:** if `/home/user/projects/<slug>/product-marketing.md` or `brief.md` exists, read it first (instead of `.agents/product-marketing.md`).",
+  "**Copy into the prototype:** when the copy is for a page the student is building, write it into that page with `replace_file_content` after the student approves it; also save it as `/home/user/projects/<slug>/copy.md`.",
+  "**Not in this kit:** `copy-editing`, `cro`, `emails`, `offers` and the other marketingskills skills. Do line-editing and page-structure advice yourself.",
+]
+
+[[bundle]]
+id = "marketing-psychology"
+kind = "upstream"
+upstream = "marketingskills"
+path = "skills/marketing-psychology"
+category = "Strategy, ideas & copy"
+exclude = ["evals/**"]
+description = "Apply psychology and mental models to marketing and product decisions: why buyers behave as they do (anchoring, social proof, loss aversion, default effect, framing, …), which principles fit a situation, and whether a persuasion tactic is honest. Use for pricing, onboarding, landing-page or campaign reasoning."
+notes = [
+  "**Teaching use:** name the principle, explain the psychology in one or two sentences, then give a concrete application to the student's product; flag manipulative uses (fake scarcity, hidden costs, confirmshaming) as unethical even when they \"work\".",
+  "**Not in this kit:** `cro`, `pricing` and the other marketingskills skills; give that advice directly.",
+]
 
 # ---------------------------------------------------------------- prototypes
 [[bundle]]

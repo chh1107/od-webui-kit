@@ -29,7 +29,8 @@ by giving feedback.
 | Dashboard | "dashboard", "social media dashboard", "kanban board", "OKR page" |
 | Presentation | "pitch deck", "product launch deck", "weekly update", "pitch book" |
 | Business document | "PRD / product spec", "finance report", "DCF valuation", "meeting notes", "invoice", "onboarding plan" |
-| Research & review | "decision room from my interview notes", "critique my page", "design contract from these references" |
+| Research & review | "decision room from my interview notes", "critique my page", "audit my design", "design contract from these references" |
+| Ideas & copy | "help me sharpen my idea" (brainstorming), "write the landing page copy", "which psychology principles fit my pricing?" |
 
 The full list is in `~/od/CATALOG.md` in your terminal. Ask "show me the
 catalog".
@@ -51,7 +52,11 @@ reference website.
 - Ask for options: "show me two alternative hero layouts as index-v2.html
   and index-v3.html".
 - Ask for a review: "critique this page" gives you a scored design
-  review with fixes.
+  review; "audit my design" gives a graded A–F audit
+  (`design-audit.md`) and can fix the issues it finds.
+- Not sure what to build yet? Say "help me sharpen my idea first". The AI
+  asks questions, offers 2–3 directions and writes a short `brief.md`
+  with you.
 - Ask "why": "why did you choose this layout?" is part of learning.
 
 ## Your files
@@ -105,7 +110,8 @@ Feedback verbessert.
 | Dashboard | „Dashboard", „Social-Media-Dashboard", „Kanban-Board", „OKR-Seite" |
 | Präsentation | „Pitch-Deck", „Produktlaunch-Deck", „Weekly Update", „Pitchbook" |
 | Geschäftsdokument | „PRD / Produktspezifikation", „Finanzbericht", „DCF-Bewertung", „Protokoll", „Rechnung", „Onboarding-Plan" |
-| Recherche & Review | „Entscheidungsraum aus meinen Interviewnotizen", „Bewerte meine Seite", „Designvertrag aus diesen Referenzen" |
+| Recherche & Review | „Entscheidungsraum aus meinen Interviewnotizen", „Bewerte meine Seite", „Design-Audit meiner Seite", „Designvertrag aus diesen Referenzen" |
+| Ideen & Texte | „Hilf mir, meine Idee zu schärfen" (Brainstorming), „Schreib die Texte für meine Landingpage", „Welche Psychologie-Prinzipien passen zu meiner Preisgestaltung?" |
 
 Die vollständige Liste steht in `~/od/CATALOG.md`. Frag einfach „Zeig mir den Katalog".
 
@@ -126,7 +132,11 @@ eine Referenz-Website.
 - Varianten anfordern: „Zeig mir zwei alternative Hero-Layouts als
   index-v2.html und index-v3.html".
 - Review anfordern: „Bewerte diese Seite" liefert ein Design-Review mit
-  Punkten und Verbesserungen.
+  Punkten; „Design-Audit meiner Seite" liefert ein Audit mit Noten A–F
+  (`design-audit.md`) und behebt auf Wunsch die gefundenen Probleme.
+- Noch unsicher, was es werden soll? Sag „Hilf mir erst, meine Idee zu
+  schärfen". Die KI stellt Fragen, schlägt 2–3 Richtungen vor und schreibt
+  mit dir eine kurze `brief.md`.
 - Nach dem Warum fragen: „Warum hast du dieses Layout gewählt?" gehört
   zum Lernen dazu.
 

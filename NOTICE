@@ -14,3 +14,19 @@ that bundle.
 
 The deck framework (frameworks/deck-skeleton.html) is extracted from
 packages/contracts/src/prompts/deck-framework.ts of Open Design.
+
+Third-party skills (fetched by fetch.py at the commits pinned in
+curation.toml; each skill folder ships the upstream LICENSE, and all three
+licence texts are copied to od/licenses/):
+
+- copywriting, marketing-psychology: coreyhaines31/marketingskills,
+  Copyright (c) 2025 Corey Haines, MIT License.
+- brainstorming: obra/superpowers, Copyright (c) 2025 Jesse Vincent,
+  MIT License.
+- od-design-audit references (od/references/gstack/*.md): sections of
+  design-review/SKILL.md and design-review/sections/motion-review.md from
+  garrytan/gstack, Copyright (c) 2026 Garry Tan, MIT License. gstack notes
+  that parts of this material derive from impeccable (Paul Bakaus,
+  Apache-2.0) and other MIT works; see gstack's NOTICE.md. The kit adds
+  runtime notes and a hand-written skill around them and does not modify
+  the extracted text.

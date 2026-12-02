@@ -23,9 +23,17 @@ in step 2; each one is complete on its own.
 ```bash
 git clone https://github.com/nexu-io/open-design ~/git/open-design   # once
 cd ~/git/od-webui-kit
+python3 fetch.py               # third-party skills at their pinned commits (needs git + network)
 python3 build.py --source ~/git/open-design
 python3 -m unittest            # optional: checks the build against Open WebUI limits
 ```
+
+`fetch.py` checks out three MIT-licensed repositories into `vendor/`:
+marketingskills (copywriting, marketing psychology), superpowers
+(brainstorming) and gstack (the design-audit checklist). Without it the
+build still works, but skips `od-brainstorming`, `od-copywriting`,
+`od-marketing-psychology` and `od-design-audit` and says so in its
+warnings.
 
 Output:
 
@@ -54,6 +62,7 @@ image updates everyone.
 
 ```bash
 cd ~/git/od-webui-kit
+python3 fetch.py
 python3 build.py --source ~/git/open-design
 docker build -f deploy/Dockerfile -t registry.example.edu/open-terminal-design:2026w .
 docker push registry.example.edu/open-terminal-design:2026w
@@ -130,7 +139,7 @@ Workspace → Models → **New model**:
 Optional admin settings (Settings → General):
 
 - Raise **Skill Read Limit** to 40000 so long skills (ib-pitch-book,
-  research-decision-room) load in one read.
+  research-decision-room, marketing-psychology) load in one read.
 
 ## 4. Smoke test (5 minutes)
 
@@ -181,6 +190,12 @@ terminal (`ls -la ~/od ~/.agents/skills | head`).
 
 - **New Open Design version:** `git -C ~/git/open-design pull`, rebuild,
   rerun `python3 -m unittest`, rebuild the image.
+- **New third-party versions:** `python3 fetch.py --latest` shows whether
+  the pinned commits are behind. To move a pin, put the new commit in the
+  `[[upstream]]` entry of `curation.toml`, then run `python3 fetch.py`,
+  `python3 build.py` and `python3 -m unittest`. If gstack renamed a heading
+  that an `[[extract]]` uses, the build warns and skips `od-design-audit`
+  until the heading in `curation.toml` is updated.
 - **Change the selection:** edit `curation.toml` (`[[bundle]]` entries,
   `[design_systems].include`), rebuild.
 - **Warnings** in the build output (also in `build-manifest.json`) point
@@ -191,7 +206,9 @@ terminal (`ls -la ~/od ~/.agents/skills | head`).
 
 Open Design is Apache-2.0; see `NOTICE`. Some bundles carry their own
 licence file, for example `html-ppt` (MIT), `frontend-design` and
-`web-design-guidelines`; those files ship inside the bundle folders. Brand
+`web-design-guidelines`; those files ship inside the bundle folders. The
+third-party skills (marketingskills, superpowers, gstack) are MIT; their
+licence texts ship in each skill folder and in `~/od/licenses/`. Brand
 design systems describe real companies' public visual languages and are
 meant for education and prototyping, not for passing off student work
 as official material from those brands.

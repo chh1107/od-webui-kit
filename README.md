@@ -28,8 +28,9 @@ for Open WebUI:
 
 ```bash
 git clone https://github.com/nexu-io/open-design ../open-design
+python3 fetch.py                 # third-party skills at their pinned commits → vendor/
 python3 build.py                 # → dist/
-python3 -m unittest              # optional checks (needs the checkout)
+python3 -m unittest              # optional checks (needs the checkouts)
 docker build -f deploy/Dockerfile -t open-terminal-design .   # optional image
 ```
 
@@ -41,27 +42,36 @@ German).
 
 ## What's included (default curation)
 
-- **42 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
+- **46 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
   dashboards, mobile screens and flows, four wireframe styles, marketing
   (email, social carousel, e-guide), business documents (PRD, OKRs, finance
   report, DCF, meeting notes, onboarding plan, invoice, data report), six
   deck types, research and review skills, plus the two studio skills.
+- **Third-party skills** (pinned, MIT): `od-brainstorming` (obra/superpowers),
+  `od-copywriting` and `od-marketing-psychology` (coreyhaines31/marketingskills),
+  and `od-design-audit`, a hand-written audit skill built on the checklist,
+  scoring and hard rules extracted from gstack's `design-review`
+  (garrytan/gstack). Open Design lists the first three only as stubs that
+  link to these repositories.
 - **19 design systems**: neutral starters, well-known brands (Stripe,
   Notion, Airbnb, Apple, Duolingo, …) and `kami`.
 - **All craft rules**, the deck skeleton and the deck framework rules.
 
 Left out on purpose: media generation (needs API keys), Figma and GSAP
-skills, Chinese-platform templates, and stub entries that only link to an
-upstream repository. Edit `curation.toml` to change any of this.
+skills, Chinese-platform templates, and the remaining Open Design stubs
+that only link to an upstream repository. Edit `curation.toml` to change
+any of this.
 
 ## Layout
 
 ```
-curation.toml        what to ship (bundles, brands, paths, description overrides)
+curation.toml        what to ship (bundles, upstream pins, extracts, brands, paths)
+fetch.py             check out pinned third-party repos into vendor/ (not committed)
 build.py             CLI entry point
 odkit/
   frontmatter.py     YAML-subset parser for SKILL.md (verified against PyYAML on all 540 upstream files)
   curation.py        config loading and validation
+  upstream.py        git fetch/check of pinned upstream repos
   rewrite.py         SKILL.md adaptation (runtime notes, path rewrites, descriptions)
   deckframework.py   evaluates the deck framework TypeScript constants
   package.py         terminal tree, catalog, Open WebUI zip, manifest
@@ -82,6 +92,8 @@ dist/
 │       ├── design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,components.*}
 │       ├── craft/*.md
 │       ├── frameworks/deck-skeleton.html, deck-framework.md
+│       ├── references/gstack/    audit checklist, scoring, hard rules (for od-design-audit)
+│       ├── licenses/             third-party licence texts
 │       └── companions/html-ppt/  shared runtime for the html-ppt decks
 ├── openwebui/
 │   ├── od-skills.zip             Workspace → Skills → Import (optional)
@@ -92,5 +104,6 @@ dist/
 ## License
 
 Apache-2.0 (see `LICENSE`, `NOTICE`). Packaged content belongs to the Open
-Design contributors and, for some bundles, to their upstream authors; their
-licence files ship with the bundles.
+Design contributors and, for some bundles, to their upstream authors
+(marketingskills, superpowers and gstack are MIT); their licence files ship
+with the bundles and in `od/licenses/`.

@@ -58,6 +58,9 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 ### 1. Clarify (only what changes the design)
 
 1. Read `/home/user/od/CATALOG.md` once per chat.
+   If the student only has a rough idea ("something for student housing"),
+   load `od-brainstorming` first and come back here once `brief.md` is
+   agreed.
 2. If the brief already says what to build, for whom, and in which style,
    skip to step 2.
 3. Otherwise ask **one** short numbered list of at most 3–4 questions, each
@@ -95,12 +98,16 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 4. **Tell the student your plan** in 3–6 bullets (sections or slides, brand,
    skill used), then build without waiting unless the student asked to
    approve the plan.
-5. **Write the files** with `write_file`: start from the skill's seed in
+5. **Copy matters.** For landing, pricing or marketing pages, draft the
+   headline, subhead and calls to action with `od-copywriting` before
+   laying them out; use `od-marketing-psychology` when the student asks
+   *why* something persuades (pricing tiers, defaults, social proof).
+6. **Write the files** with `write_file`: start from the skill's seed in
    `assets/` when it has one (copy it into the project folder first), and
    fill every section with real, specific content. No lorem ipsum. Don't
    invent statistics; use clearly labelled example values instead
    ("Example: 1,200 users").
-6. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
+7. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
    nothing answers, start
    `python3 -m http.server 8080 --directory /home/user/projects` without
    `wait` (it keeps running). Tell the student: open the terminal's
@@ -127,7 +134,8 @@ Re-open the file you wrote and check:
 
 Fix any failures, then reply with a **short summary**: what you built, the
 file path, how to preview, and 2–3 ideas for what to try next. Never paste
-the full HTML into the chat.
+the full HTML into the chat. Offer `od-design-audit` (full graded audit
+with fixes) or `od-critique` (5-dimension review report) as a next step.
 
 ### 4. Refine (follow-up turns)
 
