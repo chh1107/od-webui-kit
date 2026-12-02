@@ -1,6 +1,7 @@
 ---
 name: od-design-studio
-description: "Start here for any design prototyping request (website, landing page, app screen, dashboard, wireframe, slide deck, business document, report). Sets the studio workflow: clarify the brief, pick an od-* template skill and a design system, apply craft rules, build HTML in the terminal, preview it, self-check, iterate."
+description: |
+  Start here for any design prototyping request (website, landing page, app screen, dashboard, wireframe, slide deck, business document, report). Sets the studio workflow: clarify the brief, pick an od-* template skill and a design system, apply craft rules, build HTML in the terminal, preview it, self-check, iterate.
 ---
 
 # Design Studio (Open Design workflow for Open WebUI)

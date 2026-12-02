@@ -1,0 +1,161 @@
+"""Tests that run against a real Open Design checkout.
+
+Set OD_SOURCE to the checkout (default: ../open-design next to this repo).
+Skipped when it is not available, so the unit tests stay runnable anywhere.
+"""
+
+import json
+import os
+import re
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from odkit import curation, deckframework, frontmatter, package
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = Path(os.environ.get("OD_SOURCE", ROOT.parent / "open-design")).expanduser().resolve()
+HAVE_SOURCE = (SOURCE / "skills").is_dir() and (SOURCE / "design-templates").is_dir()
+
+
+@unittest.skipUnless(HAVE_SOURCE, f"Open Design checkout not found at {SOURCE}")
+class DeckFrameworkTests(unittest.TestCase):
+    def test_extract(self):
+        fw = deckframework.extract(SOURCE)
+        self.assertTrue(fw.skeleton_html.startswith("<!doctype html>"))
+        self.assertIn("</html>", fw.skeleton_html)
+        self.assertNotIn("${", fw.skeleton_html)
+        self.assertIn("function fit()", fw.skeleton_html)
+        self.assertIn("'od:slide-state'", fw.skeleton_html)
+        self.assertIn(fw.skeleton_html.rstrip(), fw.directive_md)
+        self.assertIn("Final handoff — Open WebUI + Open Terminal", fw.directive_md)
+
+    def test_evaluate_rejects_unknown_interpolation(self):
+        with self.assertRaises(deckframework.ExtractError):
+            deckframework.evaluate(["const A = `x ${foo()} y`;"])
+
+
+@unittest.skipUnless(HAVE_SOURCE, f"Open Design checkout not found at {SOURCE}")
+class BuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name) / "dist"
+        cls.cur = curation.load(ROOT / "curation.toml", SOURCE)
+        cls.report = package.build(cls.cur, cls.out, glue_dir=ROOT / "glue")
+        cls.term = cls.out / cls.cur.terminal_root
+        cls.skills = cls.term / cls.cur.skills_subdir
+        cls.od = cls.term / cls.cur.od_subdir
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def skill_dirs(self):
+        return sorted(p for p in self.skills.iterdir() if p.is_dir())
+
+    def test_every_bundle_and_glue_skill_built(self):
+        names = {p.name for p in self.skill_dirs()}
+        expected = {f"{self.cur.name_prefix}{b.id}" for b in self.cur.bundles} | {"od-design-studio", "od-design-studio-de"}
+        self.assertEqual(names, expected)
+
+    def test_skill_frontmatter_valid_for_open_webui(self):
+        for d in self.skill_dirs():
+            meta, body = frontmatter.parse((d / "SKILL.md").read_text(encoding="utf-8"))
+            with self.subTest(skill=d.name):
+                self.assertEqual(meta.get("name"), d.name)
+                self.assertRegex(meta["name"], r"^[a-z0-9-]{1,64}$")
+                self.assertTrue(meta.get("description"))
+                self.assertLessEqual(len(meta["description"]), 1024)
+                self.assertTrue(body.strip())
+
+    def test_open_terminal_parser_reads_same_metadata(self):
+        """Open Terminal lists machine skills with its own minimal parser
+        (open_terminal/utils/skills.py): key: value lines, `|`/`>` blocks that
+        are stripped per line, quotes trimmed but escapes kept. Emulate it."""
+
+        def ot_parse(text):
+            end = text.find("\n---", 4)
+            lines, out, i = text[4:end].splitlines(), {}, 0
+            while i < len(lines):
+                line = lines[i]
+                if not line.strip() or ":" not in line:
+                    i += 1
+                    continue
+                key, value = (s.strip() for s in line.split(":", 1))
+                if value in {">", "|"}:
+                    block, i = [], i + 1
+                    while i < len(lines) and lines[i].startswith((" ", "\t")):
+                        block.append(lines[i].strip())
+                        i += 1
+                    out[key] = "\n".join(block) if value == "|" else " ".join(block)
+                    continue
+                out[key] = value.strip("\"'")
+                i += 1
+            return out
+
+        for d in self.skill_dirs():
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            meta, _ = frontmatter.parse(text)
+            with self.subTest(skill=d.name):
+                ot = ot_parse(text)
+                self.assertEqual(ot.get("name"), meta["name"])
+                self.assertEqual(ot.get("description", "").strip(), meta["description"].strip())
+
+    def test_referenced_kit_paths_exist(self):
+        home = self.cur.home.rstrip("/")
+        pattern = re.compile(re.escape(home) + r"/((?:od|\.agents)/[A-Za-z0-9_./-]+)")
+        for d in self.skill_dirs():
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            for m in pattern.finditer(text):
+                rel = m.group(1).rstrip(".,)`")
+                if "<" in rel or "*" in rel or rel.endswith("-"):
+                    continue
+                with self.subTest(skill=d.name, path=rel):
+                    self.assertTrue((self.term / rel).exists(), rel)
+
+    def test_no_dangling_relative_links(self):
+        for d in self.skill_dirs():
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=d.name):
+                self.assertNotRegex(text, r"\]\(\.\./")
+                body = text.split("\n- **Not available here:**")[0] + text.split("Ask clarifying questions")[-1]
+                self.assertNotIn(".od-skills/", body)
+
+    def test_design_systems_and_craft(self):
+        for brand in self.cur.all_design_systems():
+            self.assertTrue((self.od / "design-systems" / brand / "DESIGN.md").is_file(), brand)
+            self.assertFalse(list((self.od / "design-systems" / brand).glob("DESIGN-*.md")), brand)
+        self.assertTrue((self.od / "craft" / "anti-ai-slop.md").is_file())
+        self.assertTrue((self.od / "frameworks" / "deck-skeleton.html").is_file())
+        self.assertTrue((self.od / "CATALOG.md").is_file())
+
+    def test_companion_excludes(self):
+        html_ppt = self.od / "companions" / "html-ppt"
+        self.assertTrue((html_ppt / "assets" / "runtime.js").is_file())
+        self.assertFalse((html_ppt / "docs").exists())
+        self.assertFalse((html_ppt / "scripts").exists())
+
+    def test_zip_matches_tree(self):
+        with zipfile.ZipFile(self.out / "openwebui" / "od-skills.zip") as zf:
+            names = zf.namelist()
+        tops = {n.split("/", 1)[0] for n in names}
+        self.assertEqual(tops, {p.name for p in self.skill_dirs()})
+        for t in tops:
+            self.assertIn(f"{t}/SKILL.md", names)
+
+    def test_open_webui_size_limits(self):
+        for d in self.skill_dirs():
+            files = [p for p in d.rglob("*") if p.is_file()]
+            self.assertLessEqual(len(files), package.OWUI_FILES_PER_SKILL, d.name)
+            self.assertLessEqual(sum(p.stat().st_size for p in files), package.OWUI_SKILL_LIMIT, d.name)
+
+    def test_manifest(self):
+        data = json.loads((self.out / "build-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(data["skills"]), len(self.skill_dirs()))
+        self.assertTrue(data["open_design_commit"])
+
+
+if __name__ == "__main__":
+    unittest.main()

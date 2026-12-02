@@ -1,6 +1,7 @@
 ---
 name: od-design-studio-de
-description: "Deutschsprachiger Einstieg für Design-Prototypen (Website, Landingpage, App-Screen, Dashboard, Wireframe, Präsentation, Geschäftsdokument). Gleicher Ablauf wie od-design-studio: Briefing klären, od-*-Vorlage und Designsystem wählen, HTML im Terminal bauen, Vorschau zeigen, selbst prüfen, iterieren."
+description: |
+  Deutschsprachiger Einstieg für Design-Prototypen (Website, Landingpage, App-Screen, Dashboard, Wireframe, Präsentation, Geschäftsdokument). Gleicher Ablauf wie od-design-studio: Briefing klären, od-*-Vorlage und Designsystem wählen, HTML im Terminal bauen, Vorschau zeigen, selbst prüfen, iterieren.
 ---
 
 # Design Studio (deutsch)
