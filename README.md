@@ -40,6 +40,15 @@ Then follow **[docs/teacher-setup.md](docs/teacher-setup.md)**. Hand
 students **[docs/student-guide.md](docs/student-guide.md)** (English +
 German).
 
+## Documentation
+
+| Document | For |
+|---|---|
+| [docs/design-notes.md](docs/design-notes.md) | why the kit exists, what Open Design's daemon did and how the kit replaces it, curation and build decisions, verification |
+| [docs/maintainer-guide.md](docs/maintainer-guide.md) | how the builder works, adding bundles and third-party skills, updating pins, tests |
+| [docs/teacher-setup.md](docs/teacher-setup.md) | building, deploying to Open Terminal, configuring Open WebUI, smoke test |
+| [docs/student-guide.md](docs/student-guide.md) | handout for students (English + German) |
+
 ## What's included (default curation)
 
 - **46 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
@@ -77,7 +86,7 @@ odkit/
   package.py         terminal tree, catalog, Open WebUI zip, manifest
 glue/                hand-written studio skills and model system prompt
 deploy/              Open Terminal image with the kit baked in
-docs/                teacher setup and student guide
+docs/                design notes, maintainer guide, teacher setup, student guide
 tests/               unit tests + end-to-end build checks
 ```
 

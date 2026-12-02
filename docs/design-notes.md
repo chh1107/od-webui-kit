@@ -1,0 +1,271 @@
+# Design notes
+
+Why od-webui-kit exists, what it replaces, and why it is built the way it
+is. For setup see [teacher-setup.md](teacher-setup.md); for changing the
+kit see [maintainer-guide.md](maintainer-guide.md).
+
+## 1. The question
+
+The goal is a classroom where business students prototype digital design
+ideas. The environment already has Open WebUI and Open Terminal, one shell
+sandbox per student, which together act as a lightweight agent harness.
+The question was whether the skills and design templates from
+[Open Design](https://github.com/nexu-io/open-design), an AI design
+engine, can be pulled out and used there instead of running Open Design
+itself.
+
+**Answer: yes, but the files alone are not enough.** The skills are
+portable; much of their quality is not in the skills.
+
+## 2. What transfers directly
+
+- **Same file format.** Open Design's functional skills (`skills/`, 171
+  folders) and rendering templates (`design-templates/`, 115 folders) are
+  standard Agent Skills: a folder with `SKILL.md` (YAML frontmatter plus a
+  Markdown workflow) and optional `assets/` and `references/`. Open Design
+  keeps this format on purpose so other agents can read the bundles
+  (`docs/skills-protocol.md` in Open Design).
+- **Open WebUI can host them.** Open WebUI imports multi-skill ZIPs, keeps
+  supporting files, lists every skill by name and description, and lets
+  the model load one with `view_skill` when it needs it.
+- **Open Terminal can host them too.** It scans `~/.agents/skills` (and
+  `.claude/skills`, `.codex/skills`, `.cptr/skills`) inside the sandbox
+  and offers those skills in the `$` picker as `terminal:<name>`. The
+  model opens their supporting files with the terminal's own file tools.
+  This fits Open Design best, because its templates copy seed files from
+  `assets/` into a working folder.
+- **Size limits are fine.** Open WebUI allows 10 MiB per file, 50 MiB
+  and 1,000 files per skill. The largest Open Design bundle
+  (`open-design-landing`, 23 MB) fits, though it isn't shipped. A
+  `SKILL.md` longer than the 20,000-character read limit still works; the
+  model reads it in pages.
+- **Licences allow it.** Open Design is Apache-2.0. About 69 bundles carry
+  their own licence file, and those files ship inside the bundle folders.
+
+## 3. What does not transfer: the daemon layer
+
+Open Design's daemon assembles the prompt around a skill on every run.
+Copying only the skill folders drops all of this:
+
+| Open Design feature | Where it lives in Open Design | Without the daemon |
+|---|---|---|
+| Design-system injection: the chosen brand's `USAGE.md`, `DESIGN.md`, `tokens.css` and component manifest, placed before the skill | daemon prompt composition (`apps/daemon/src/prompts/system.ts`) | lost. Most templates start with "Read the active DESIGN.md (injected above)" |
+| Craft rules (typography, colour, anti-AI-slop, accessibility, …) picked by `od.craft.requires` | daemon reads `craft/<slug>.md` | lost |
+| Deck framework: fixed 1920×1080 stage, scale-to-fit, keyboard navigation, print-to-PDF rules | TypeScript template literals in `packages/contracts/src/prompts/deck-framework.ts`, not in any template | lost; decks drift between turns |
+| Output contract: 86 bundles say "emit the HTML inside `<artifact>` tags"; 25 add `data-od-id` attributes for comment mode | Open Design's own preview UI | wrong for Open WebUI |
+| Clarifying questions as a `<question-form>`, the discovery workflow, the critique step, the base designer charter | daemon prompts | lost |
+| Image, video and audio generation (`od media`, fal, Replicate, …) | daemon plus provider keys | not available |
+
+## 4. How the kit replaces it
+
+| Daemon job | Replacement |
+|---|---|
+| Inject the design system | Every rewritten skill gets generated **runtime notes** at the top: which `~/od/design-systems/<brand>/` files to read, to paste `tokens.css`, which brand to fall back to, and that "the active DESIGN.md" means these files. |
+| Inject craft rules | Runtime notes list the exact `~/od/craft/<slug>.md` files from the skill's `od.craft.requires`. |
+| Deck framework | `odkit/deckframework.py` evaluates Open Design's TypeScript constants and writes `~/od/frameworks/deck-skeleton.html` and `deck-framework.md`. Deck skills without their own seed are told to start from it (same rule as the daemon, see §6.4). |
+| Output and preview | Runtime notes say: write files to `/home/user/projects/<slug>/`, ignore `<artifact>` instructions, serve with one `python3 -m http.server 8080`, preview in the terminal's Browser tab. |
+| Discovery, designer charter, self-critique | Hand-written skill `od-design-studio` (plus `od-design-studio-de`): clarify → pick a template and brand → read craft rules → build → preview → self-check → refine. It condenses Open Design's slim charter and anti-slop rules. |
+| Standing instructions on every turn | `glue/system-prompt.md` for a "Design Studio" model, and `~/AGENTS.md`, which Open WebUI adds to every chat on a terminal. |
+| Catalog / picker UI | Generated `~/od/CATALOG.md`: every skill, brand, craft file and framework. |
+
+What students still don't get: comment mode and the Tweaks panel (they
+say "change the pricing table" instead of clicking it), the design-system
+picker UI, automatic artifact linting, and media generation.
+
+## 5. Curation decisions
+
+The default `curation.toml` ships 40 Open Design bundles, 19 design
+systems, all craft rules, 3 third-party skills and 3 hand-written skills.
+
+**Included:** what business students prototype: landing, pricing, waitlist,
+FAQ, blog and docs pages; dashboards; mobile screens and flows; four
+wireframe styles; marketing (email, social carousel, e-guide); business
+documents (PRD, OKRs, finance report, DCF, meeting notes, onboarding plan,
+invoice, data report); six deck types; research and review skills.
+
+**Left out, and why:**
+
+- **Media generation** (image, video, audio; fal, Venice, Replicate,
+  imagegen, …): needs API keys, costs money, and depends on the `od media`
+  CLI.
+- **Figma and GSAP skills**: need Figma access or are motion-engineering
+  references beyond the course scope.
+- **Chinese-platform templates** (Xiaohongshu cards, the `zhangzara` deck
+  series and similar): aimed at a different audience; they add to the
+  context the model has to scan.
+- **`open-design-landing`** (23 MB): too large for the value it adds.
+- **Catalogue stubs.** 85 of Open Design's `skills/` entries contain only
+  a paragraph and a link to an upstream repository ("This catalogue entry
+  advertises the skill…"). They have no workflow. Four of them were worth
+  replacing with the real upstream skill (§8).
+
+**Brands:** neutral starters (`default`, `minimal`, `clean`, `modern`,
+`corporate`, `professional`, `editorial`), well-known brands students
+recognise (Airbnb, Apple, Stripe, Linear, Notion, Spotify, IBM, Shopify,
+Duolingo, Vercel, Nike), and `kami`, which `kami-deck` requires. Only
+`DESIGN.md`, `tokens.css`, `USAGE.md`, `components.html` and
+`components.manifest.json` are copied; the 17 translated `DESIGN-xx.md`
+files, `source/` and `preview/` are dropped (about 1 MB → 50–100 KB per
+brand).
+
+**Companions:** the two html-ppt decks read the shared `html-ppt`
+folder (CSS, JS runtime, themes). It ships once under `~/od/companions/`
+without its 8 MB of docs and test renders.
+
+**Description overrides:** Open WebUI decides when to load a skill from
+its description. Several Open Design deck descriptions describe Open
+Design's own demo subject ("OpenDesign's operating review…") instead of
+the template's purpose, and two descriptions were a single vague line.
+Those 8 descriptions, and all 3 third-party descriptions (which point at
+sibling skills that aren't shipped), are overridden in `curation.toml`.
+
+## 6. Build design decisions
+
+### 6.1 Generate, don't vendor
+
+The repository holds the build tooling and the curation list, not copies
+of Open Design. `dist/` is rebuilt from a checkout whenever needed, so the
+repo stays small, updates are `git pull` + rebuild, and every build records
+the exact source commit in `build-manifest.json` and `~/od/VERSION`.
+
+### 6.2 Keep the upstream body, prepend runtime notes
+
+The workflow text in each `SKILL.md` is the valuable part, so it is left
+as written. A generated "Runtime notes" block is put above it and declared
+to override the body where they conflict. Only a few mechanical rewrites
+touch the body (paths and dead links, see the maintainer guide). This
+keeps the diff to upstream small and makes updates safe.
+
+The original frontmatter is reduced to `name` and `description` (what
+Open WebUI uses) and saved in full as `od-meta.json` next to each skill.
+
+### 6.3 Absolute paths, `/home/user`
+
+Open Terminal's file tools (`read_file`, `write_file`, …) resolve relative
+paths against the home directory but do **not** expand `~`. So every path
+written into a skill is absolute. `/home/user` is the Open Terminal image's
+user. In multi-user mode Open Terminal rewrites `/home/user/...` to the
+requesting user's home, so one text works for every student. A different
+home can be set with `home` in `curation.toml`; the build re-targets the
+hand-written files too.
+
+### 6.4 Deck framework: extract, don't copy by hand
+
+The canonical deck skeleton exists only as TypeScript template literals
+with `${…}` interpolation. Copying it by hand would drift, so
+`deckframework.py` evaluates the small TypeScript subset these files use
+(string, number and array constants, `as const`, template literals with
+`${IDENT}` and `${JSON.stringify(IDENT)}`, backslash escapes). Anything
+else raises an error, so an upstream refactor fails the build instead of
+shipping a broken skeleton. The embedded skeleton stays byte-identical;
+only the surrounding prose is adapted (Open Design viewer wording,
+"Share → PDF" → browser print-to-PDF, a new filesystem handoff section).
+
+Which decks get it mirrors the daemon: a deck skill whose body references
+`assets/template.html`, or which uses a companion runtime, keeps its own
+framework; every other deck gets the generic skeleton.
+
+### 6.5 Frontmatter: own parser, block-scalar descriptions
+
+The kit uses only the Python standard library, and Python has no YAML
+parser. `odkit/frontmatter.py` implements exactly the YAML subset Open
+Design uses (nested maps, lists of maps, flow lists, block scalars with
+chomping, quoted scalars, comments) and rejects anchors, tags and flow
+mappings.
+
+Generated descriptions are written as `description: |` literal blocks.
+Open Terminal lists machine skills with its own minimal parser: it trims
+quotes but keeps escapes, and it only recognises bare `|` and `>` block
+headers. A quoted description with `\"` would show backslashes, and `|-`
+wouldn't parse at all. A plain `|` block reads identically in both parsers.
+
+### 6.6 One preview server
+
+All templates write self-contained HTML, so one static server on port 8080
+serving `/home/user/projects` covers every project. Open Terminal detects
+the listening port and Open WebUI proxies it into the Browser tab, so no
+firewall changes are needed. In a single multi-user container all students
+share one network namespace; the studio skill tells the model to pick a
+per-user port when 8080 shows someone else's files.
+
+### 6.7 Two delivery paths
+
+- **Terminal skills** (`dist/terminal/`): skills live next to the files
+  they need. This is the primary path.
+- **Workspace skills** (`dist/openwebui/od-skills.zip`): for teachers who
+  want sharing, version history and UI editing. They still read design
+  systems and seeds from the terminal, so the terminal tree is needed
+  either way.
+
+### 6.8 Linking, not copying, in the image
+
+`deploy/Dockerfile` bakes the kit into `/opt/od-webui-kit` (read-only) and
+links `~/od`, `~/.agents/skills/od-*` and `~/AGENTS.md` into each home:
+
+- the entrypoint links into `/home/user` on every start (single-user, and
+  volumes that predate the image);
+- `/etc/skel` gets the same links, because multi-user mode creates student
+  accounts with `useradd -m`, which copies `/etc/skel`. The Open Terminal
+  setup script does not run in multi-user mode, so it couldn't do this.
+
+Links mean an image update refreshes everyone and students can't break
+the shared templates. `install-kit.sh` only replaces links or copies it
+made itself, and never overwrites an existing `AGENTS.md`.
+
+### 6.9 Model guidance in three places
+
+The same workflow reaches the model through `od-design-studio` (loaded on
+demand), the optional system prompt (consistent behaviour on the Design
+Studio model), and `~/AGENTS.md` (any model on the kit terminal). Each is
+short and points at the others rather than repeating everything.
+
+## 7. Verification
+
+- **Frontmatter parser:** output compared with PyYAML on all 540
+  `SKILL.md` files in the Open Design repository (skills, templates,
+  plugins): 540 identical.
+- **Deck skeleton:** byte-identical to the value of `DECK_SKELETON_HTML`
+  when Open Design's TypeScript runs under Bun; its inline script parses.
+- **Open Terminal listing:** every generated skill's name and description
+  read the same in the kit parser and in Open Terminal's
+  `parse_skill_frontmatter`.
+- **Test suite** (`python3 -m unittest`, 44 tests): parser cases; rewrite
+  rules; curation validation; a full build against the real checkout that
+  checks Open WebUI name/description and size limits, that every
+  referenced `/home/user/od/...` and `.agents/...` path exists, that no
+  `](../` links or `.od-skills/` paths remain, ZIP layout, companion
+  excludes, upstream licences and notes, and that extracts contain exactly
+  their section.
+- **`install-kit.sh`:** tested for repeat runs, existing user skills,
+  `--copy` mode, stale links and `/etc/skel`-style copying.
+- **Not verified here:** building the Docker image and a live Open WebUI
+  chat. The 5-minute smoke test in the teacher guide covers both.
+
+Known build warnings: `kami-deck` asks for two craft files Open Design
+doesn't ship (`typographic-rhythm`, `pixel-discipline`), and
+`od-marketing-psychology` is just over the default read limit.
+
+## 8. Third-party skills
+
+Open Design lists `copywriting`, `marketing-psychology`, `brainstorming`
+and `design-review` only as stubs. The real skills live in three
+MIT-licensed repositories:
+
+| Skill | Upstream | Portability | Kit treatment |
+|---|---|---|---|
+| copywriting | coreyhaines31/marketingskills `skills/copywriting/` (SKILL.md + 3 references) | no dependencies | shipped as `od-copywriting`; notes redirect product context to the project folder and handle sibling skills that aren't shipped |
+| marketing-psychology | same repo, `skills/marketing-psychology/` | no dependencies | shipped as `od-marketing-psychology`, plus a teaching/ethics note |
+| brainstorming | obra/superpowers `skills/brainstorming/` | hands off to `superpowers:writing-plans`, launches a reviewer sub-agent, commits the design doc to git, optional Node.js "visual companion" | shipped as `od-brainstorming`: doc goes to `projects/<slug>/brief.md` without git, hands over to `od-design-studio`, the model reviews the brief itself, visual companion replaced by quick wireframes |
+| design-review | garrytan/gstack `design-review/` (78 KB) | needs gstack's binaries, Bun scripts, a headless browser or the Aside app, git and Claude Code tool names throughout | not portable; its checklist, scoring, hard rules, critique format and motion table are extracted verbatim into `~/od/references/gstack/`, and the hand-written `od-design-audit` applies them by reading the HTML/CSS source |
+
+Each upstream is pinned to one commit (`[[upstream]]`) and fetched by
+`fetch.py` into `vendor/`, which is not committed. This keeps the same
+"generate, don't vendor" rule as for Open Design (§6.1), makes builds
+reproducible, and makes updates a deliberate pin change. Without fetched
+upstreams the build still runs and skips the dependent skills with a
+warning.
+
+Licences: each upstream skill folder ships the upstream `LICENSE`; all
+three licence texts are also copied to `~/od/licenses/`; `NOTICE` lists the
+sources, including gstack's note that parts of its material derive from
+impeccable (Apache-2.0).

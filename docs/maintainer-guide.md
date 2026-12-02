@@ -1,0 +1,212 @@
+# Maintainer guide
+
+How the builder works and how to change what it ships. Background and the
+reasons behind these choices are in [design-notes.md](design-notes.md).
+
+## Commands
+
+```bash
+python3 fetch.py               # check out pinned third-party repos into vendor/
+python3 fetch.py --check       # status only; exit 1 if something is missing or off-pin
+python3 fetch.py --latest      # compare pins with the upstream default branch
+python3 build.py               # build dist/ from ../open-design (curation.toml [source])
+python3 build.py --source PATH --out DIR
+python3 build.py --strict      # exit 1 on any warning (useful in CI)
+python3 build.py --install HOME  # also merge dist/terminal into a home directory
+python3 -m unittest            # tests; set OD_SOURCE if Open Design is elsewhere
+```
+
+Requirements: Python ≥ 3.11 (standard library only) and git. Building the
+image additionally needs Docker.
+
+## Build pipeline
+
+`build.py` → `odkit.package.build()` runs these steps in order:
+
+1. **Craft rules:** copy `craft/*.md` (minus `FUTURE_SECTIONS.md`) to
+   `od/craft/`.
+2. **Design systems:** for each brand in `[design_systems].include`, the
+   default brand and any bundle's `brands`, copy the files listed in
+   `[design_systems].files`.
+3. **Companions:** copy each bundle's `companions` folder once to
+   `od/companions/<id>/`, applying `[companion_excludes]`.
+4. **Deck framework:** `deckframework.extract()` → `od/frameworks/`.
+   On failure the build warns and continues.
+5. **Upstreams:** check every `[[upstream]]` checkout. Missing → warning
+   and its bundles are skipped; wrong commit → warning, used anyway. Copy
+   each licence to `od/licenses/<name>-LICENSE`.
+6. **Extracts:** for each `[[extract]]`, copy the lines from the `start`
+   heading up to (not including) `end` into `to`, with a provenance
+   comment. A heading that isn't found → warning, file not written.
+7. **Skills:** for every `[[bundle]]`, rewrite `SKILL.md` (below), copy the
+   bundle folder (minus `exclude`, `AGENTS.md`, `CLAUDE.md`, `.DS_Store`,
+   `node_modules`, `__pycache__`; symlinks are refused because Open WebUI
+   rejects them), write `od-meta.json`, add the upstream `LICENSE` for
+   third-party skills, and check Open WebUI limits.
+8. **Glue:** copy every `glue/<skill>/` verbatim (re-targeting `/home/user`
+   if `home` differs). A `[[glue]]` entry's `requires` paths must exist in
+   the build output or the skill is skipped with a warning. Also ship
+   `glue/system-prompt.md` → `openwebui/` and `glue/AGENTS.md` → `od/`.
+9. **Catalog and metadata:** `od/CATALOG.md`, `od/VERSION`,
+   `openwebui/od-skills.zip`, `build-manifest.json`.
+
+## What the rewriter does
+
+`odkit/rewrite.py`, one `SKILL.md` at a time.
+
+**Frontmatter.** Output keeps only `name` (`name_prefix` + bundle id, for
+example `od-dashboard`) and `description` as a `|` block. The description
+is the bundle's `description` override if set, else upstream
+`en_description` / `description`, with "Trigger keywords: …" tails removed,
+"the active DESIGN.md" reworded, up to 8 Latin-script triggers appended
+(CJK triggers are dropped), and the whole thing capped at 1,024 characters.
+
+**Runtime notes for Open Design bundles**, generated from `od:` metadata:
+
+| Note | When |
+|---|---|
+| Skill files location | always |
+| Seed files: copy before editing | bundle has `assets/` |
+| Design system (fixed brand) | bundle has `brands` |
+| Design system (choose, else default) | `od.design_system.requires` true, or absent and mode isn't `utility`/`design-system` |
+| Design system: brings its own look | otherwise |
+| Craft rules | `od.craft.requires` (missing slugs → warning) |
+| Deck framework / deck runtime | `od.mode = deck`; generic skeleton unless the body mentions `assets/template.html` or the bundle has companions |
+| Companion path mapping | bundle has `companions` |
+| Output folder | always |
+| Ignore `<artifact>` | body contains `<artifact` |
+| `data-od-id` optional | body contains `data-od-id` |
+| Preview | always |
+| Not available here | always |
+| extra bullets | bundle `notes` |
+
+**Runtime notes for third-party bundles** (`kind = "upstream"`) are
+shorter: provenance, skill files, where work goes, the bundle's `notes`,
+and "do the work of skills that aren't shipped yourself". Their bodies are
+not rewritten at all.
+
+**Body rewrites (Open Design bundles only):**
+
+- `.od-skills/<id>/` → the skill's absolute folder.
+- Companion references (`design-templates/<cid>/`, `../<cid>/`) → `od/companions/<cid>/`.
+- Links to sibling bundles `](../<id>/…)` → the shipped skill, or plain
+  text "(not included in this kit)".
+- Links into Open Design `docs/` → plain text "(Open Design docs)".
+- `design-systems/<brand>/` → `od/design-systems/<brand>/`.
+- The "For skill authors reading this as a reference" appendix
+  (saas-landing) is removed.
+
+## Common changes
+
+### Add or remove an Open Design bundle
+
+Add a `[[bundle]]` with `id` (folder name), `kind` (`template` for
+`design-templates/`, `skill` for `skills/`) and `category` (catalog group).
+Optional: `description`, `companions`, `brands`, `exclude`, `notes`. Then
+build and test. The build test fails if a referenced kit path is missing.
+
+Check first:
+
+- `grep -n 'This catalogue entry advertises' SKILL.md`: stubs have no
+  workflow; use the real upstream instead (next section).
+- Is the description about the template's purpose? If it describes a demo
+  topic, add a `description` override.
+- `grep -nE '\.\./|design-templates/|OD_|od (media|research)' SKILL.md`:
+  references to other bundles need `companions` or appear as "not
+  included"; `od` CLI / media dependencies usually mean the bundle doesn't
+  fit.
+
+### Add a third-party skill
+
+```toml
+[[upstream]]
+name = "myrepo"
+repo = "https://github.com/owner/repo"
+commit = "<full sha>"
+# path = "vendor/myrepo"   # default
+# license = "LICENSE"      # default
+
+[[bundle]]
+id = "my-skill"            # becomes od-my-skill
+kind = "upstream"
+upstream = "myrepo"
+path = "skills/my-skill"   # folder containing SKILL.md
+category = "…"
+description = "…"           # recommended
+exclude = ["evals/**"]
+notes = ["**Adaptation:** …"]
+```
+
+Run `python3 fetch.py`, build, read the generated `SKILL.md` top to bottom
+and write `notes` for anything that assumes another harness: git commits,
+sub-agents, other skills from the same repo, special CLIs or paths such as
+`.agents/product-marketing.md`.
+
+### Extract a section instead of shipping a skill
+
+When an upstream skill isn't portable but contains good plain-Markdown
+material, add an `[[extract]]` (`upstream`, `file`, `start` and optional
+`end` heading lines, matched exactly after trimming; `to` relative to the
+terminal root). Write a hand-written skill in `glue/` that uses it, and
+declare the dependency:
+
+```toml
+[[glue]]
+name = "od-my-audit"
+category = "Research & review"
+requires = ["od/references/myrepo/checklist.md"]
+```
+
+### Update a pin
+
+`python3 fetch.py --latest`, put the new commit into the `[[upstream]]`
+entry, `python3 fetch.py`, build, test, and read the diff of the generated
+skills. If an extract heading changed upstream, the build warns and the
+dependent glue skill is skipped until `start`/`end` are updated.
+
+### Update Open Design
+
+`git -C ../open-design pull`, build, test. Then read the warnings and
+compare the generated tree with the previous one (keep the old `dist/`
+aside and run `diff -r old-dist/terminal dist/terminal`).
+
+### Change brands, home directory or prefix
+
+`[design_systems].include`, `[output].home`, `[output].name_prefix` in
+`curation.toml`. Changing the prefix renames every skill, so update
+references in `glue/` (they use `od-…` names).
+
+### Edit the hand-written skills
+
+`glue/od-design-studio/`, `glue/od-design-studio-de/`,
+`glue/od-design-audit/`, `glue/system-prompt.md`, `glue/AGENTS.md`. They
+are authored for `/home/user`; the build re-targets paths for another
+`home`. Follow Open WebUI's skill authoring standard (sections When to
+Use, Prerequisites, How to Run, Quick Reference, Procedure, Pitfalls,
+Verification; name tools in backticks; description ≤ 1,024 characters
+ending in a period).
+
+## Tests
+
+| File | Covers | Needs |
+|---|---|---|
+| `tests/test_frontmatter.py` | YAML subset parser | nothing |
+| `tests/test_rewrite.py` | descriptions, runtime notes, body rewrites, upstream profile, custom home | nothing |
+| `tests/test_curation.py` | config validation, section extraction | nothing |
+| `tests/test_build.py` | deck framework extraction and a full build: Open WebUI limits, Open Terminal parser parity, referenced paths exist, no dangling links, ZIP layout, companions, upstream skills, extracts, manifest | Open Design checkout (`OD_SOURCE`); upstream tests skip without `fetch.py` |
+
+Build-level tests skip automatically when no Open Design checkout is found.
+
+## Repository layout
+
+```
+curation.toml      what to ship
+build.py           build CLI
+fetch.py           upstream fetch CLI
+odkit/             build library (frontmatter, curation, rewrite, deckframework, upstream, package)
+glue/              hand-written skills, system prompt, AGENTS.md
+deploy/            Dockerfile, install-kit.sh, entrypoint wrapper
+docs/              design notes, maintainer guide, teacher setup, student guide
+tests/             unittest suite
+dist/, vendor/     generated, not committed
+```
