@@ -1,0 +1,16 @@
+od-webui-kit
+Copyright 2026 Dr. Christian Hinrichs
+
+This project packages a curated subset of content from Open Design
+(https://github.com/nexu-io/open-design), Copyright nexu-io and contributors,
+licensed under the Apache License, Version 2.0.
+
+The build output (dist/) contains skills, design templates, design systems and
+craft references copied from Open Design, adapted with added runtime notes for
+Open WebUI / Open Terminal. Several bundles carry their own upstream LICENSE
+files (for example html-ppt, MIT, from lewislulu/html-ppt-skill); those files
+are preserved inside the respective bundle folders and their terms apply to
+that bundle.
+
+The deck framework (frameworks/deck-skeleton.html) is extracted from
+packages/contracts/src/prompts/deck-framework.ts of Open Design.
