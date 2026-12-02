@@ -31,6 +31,7 @@ class Bundle:
 class Curation:
     source: Path
     terminal_root: str
+    home: str
     skills_subdir: str
     od_subdir: str
     name_prefix: str
@@ -94,6 +95,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
     return Curation(
         source=src.resolve(),
         terminal_root=out.get("terminal_root", "terminal"),
+        home=out.get("home", "/home/user"),
         skills_subdir=out.get("skills_subdir", ".agents/skills"),
         od_subdir=out.get("od_subdir", "od"),
         name_prefix=out.get("name_prefix", "od-"),

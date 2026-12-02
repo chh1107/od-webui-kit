@@ -22,9 +22,13 @@ path = "../open-design"
 
 [output]
 # Where the Open Terminal tree is written, relative to the build output dir.
-# Inside a student's sandbox, `od/` is expected at ~/od and skills at
-# ~/.agents/skills (the directory Open Terminal scans for machine skills).
+# Inside a student's sandbox, `od/` is expected at <home>/od and skills at
+# <home>/.agents/skills (the directory Open Terminal scans for machine skills).
 terminal_root = "terminal"
+# Absolute home directory inside the sandbox. Open Terminal's file tools do not
+# expand "~", so skills reference absolute paths. /home/user is the Open
+# Terminal image default; multi-user mode maps /home/user/... to each user.
+home = "/home/user"
 skills_subdir = ".agents/skills"
 od_subdir = "od"
 # Prefix for skill names so they group together in Open WebUI's `$` picker.

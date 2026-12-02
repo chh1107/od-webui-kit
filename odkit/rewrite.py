@@ -22,28 +22,41 @@ DESCRIPTION_LIMIT = 1024
 
 @dataclass
 class Paths:
-    """Where things live inside a student's sandbox (home-relative, no leading ~/)."""
+    """Where things live inside a student's sandbox.
 
+    Open Terminal's file tools do not expand ``~``, so every path written into a
+    skill is absolute. ``/home/user`` is the Open Terminal image default; in
+    multi-user mode Open Terminal rewrites ``/home/user/...`` to the requesting
+    user's home, so the same text works for every student.
+    """
+
+    home: str = "/home/user"
     od: str = "od"
     skills: str = ".agents/skills"
 
+    def _abs(self, rel: str) -> str:
+        return f"{self.home.rstrip('/')}/{rel}"
+
     def skill_dir(self, name: str) -> str:
-        return f"~/{self.skills}/{name}"
+        return self._abs(f"{self.skills}/{name}")
 
     def design_systems(self) -> str:
-        return f"~/{self.od}/design-systems"
+        return self._abs(f"{self.od}/design-systems")
 
     def craft(self, slug: str) -> str:
-        return f"~/{self.od}/craft/{slug}.md"
+        return self._abs(f"{self.od}/craft/{slug}.md")
 
     def companion(self, cid: str) -> str:
-        return f"~/{self.od}/companions/{cid}"
+        return self._abs(f"{self.od}/companions/{cid}")
 
     def frameworks(self) -> str:
-        return f"~/{self.od}/frameworks"
+        return self._abs(f"{self.od}/frameworks")
 
     def catalog(self) -> str:
-        return f"~/{self.od}/CATALOG.md"
+        return self._abs(f"{self.od}/CATALOG.md")
+
+    def projects(self) -> str:
+        return self._abs("projects")
 
 
 @dataclass
@@ -138,7 +151,7 @@ def runtime_notes(
     if has_assets:
         lines.append(
             "- **Seed files:** copy seeds into the project folder before editing "
-            f"(`cp {paths.skill_dir(name)}/assets/template.html ~/projects/<slug>/index.html`); "
+            f"(`cp {paths.skill_dir(name)}/assets/template.html {paths.projects()}/<slug>/index.html`); "
             "never edit the skill folder itself."
         )
 
@@ -194,7 +207,7 @@ def runtime_notes(
         )
 
     lines.append(
-        "- **Output:** work in `~/projects/<short-slug>/` (create it). The main file is `index.html`, "
+        f"- **Output:** work in `{paths.projects()}/<short-slug>/` (create it). The main file is `index.html`, "
         "self-contained unless the workflow says otherwise. Write files with `write_file` / "
         "`replace_file_content`, not by pasting code into chat."
     )
@@ -211,10 +224,10 @@ def runtime_notes(
             "\"the `pricing-table` section\" when asking for changes."
         )
     lines.append(
-        "- **Preview:** start `python3 -m http.server 8080 --directory ~/projects/<slug>` with "
-        "`run_command` in the background (once per project), then tell the student to open port 8080 "
-        "from the **Ports** list in the terminal's **Browser** tab and reload after each change. "
-        "If ports are unavailable, show the file with `display_file`."
+        "- **Preview:** one static server serves all projects. If `curl -sI http://localhost:8080/` fails, "
+        f"start `python3 -m http.server 8080 --directory {paths.projects()}` with `run_command` (no wait, it keeps running). "
+        "The student opens port 8080 from the **Ports** list in the terminal's **Browser** tab, clicks the "
+        "project folder and reloads after each change. If ports are unavailable, use `display_file`."
     )
     lines.append(
         "- **Not available here:** Open Design's `od` CLI, `$OD_*` variables, `.od-skills/` paths, "

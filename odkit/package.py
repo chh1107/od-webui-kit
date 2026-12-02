@@ -90,7 +90,7 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
     term = out / cur.terminal_root
     skills_root = term / cur.skills_subdir
     od_root = term / cur.od_subdir
-    paths = rewrite.Paths(od=cur.od_subdir, skills=cur.skills_subdir)
+    paths = rewrite.Paths(home=cur.home, od=cur.od_subdir, skills=cur.skills_subdir)
     report = BuildReport(source_commit=_git_commit(src))
 
     # -- craft ---------------------------------------------------------
@@ -224,9 +224,9 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
     lines = [
         "# Design Studio catalog",
         "",
-        "Everything available in this sandbox. Skills live in `~/"
+        "Everything available in this sandbox. Skills live in `" + cur.home + "/"
         + cur.skills_subdir
-        + "/<name>/`; design systems, craft rules and frameworks live in `~/"
+        + "/<name>/`; design systems, craft rules and frameworks live in `" + cur.home + "/"
         + cur.od_subdir
         + "/`.",
         "",
@@ -252,19 +252,19 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
         lines.append(f"| `{brand}` | {category} | {summary} |")
     lines += [
         "",
-        f"Use: read `~/{cur.od_subdir}/design-systems/<brand>/USAGE.md`, `DESIGN.md` and `tokens.css`.",
+        f"Use: read `{cur.home}/{cur.od_subdir}/design-systems/<brand>/USAGE.md`, `DESIGN.md` and `tokens.css`.",
         f"Default when the student has no preference: `{cur.default_design_system}`.",
         "",
         "## Craft rules (brand-agnostic)",
         "",
     ]
-    lines += [f"- `~/{cur.od_subdir}/craft/{c}.md`" for c in report.craft]
+    lines += [f"- `{cur.home}/{cur.od_subdir}/craft/{c}.md`" for c in report.craft]
     lines += [
         "",
         "## Frameworks",
         "",
-        f"- `~/{cur.od_subdir}/frameworks/deck-skeleton.html` — fixed 1920×1080 deck scaffold",
-        f"- `~/{cur.od_subdir}/frameworks/deck-framework.md` — rules for using it",
+        f"- `{cur.home}/{cur.od_subdir}/frameworks/deck-skeleton.html` — fixed 1920×1080 deck scaffold",
+        f"- `{cur.home}/{cur.od_subdir}/frameworks/deck-framework.md` — rules for using it",
         "",
     ]
     return "\n".join(lines)

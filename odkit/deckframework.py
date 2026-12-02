@@ -157,9 +157,10 @@ class DeckFramework:
 
 HANDOFF_NOTE = """## Final handoff — Open WebUI + Open Terminal
 
-Write the deck into the project folder (`~/projects/<slug>/`) with the file
-tools. Serve it with `python3 -m http.server 8080 --directory ~/projects/<slug>`
-and point the student to port 8080 in the terminal Browser tab. Reply with a
+Write the deck into the project folder (`/home/user/projects/<slug>/`) with the file
+tools. If nothing answers on `http://localhost:8080/`, start
+`python3 -m http.server 8080 --directory /home/user/projects` and point the student to
+port 8080 in the terminal Browser tab (then the project folder). Reply with a
 short summary (file path, slide count, how to navigate: arrow keys, R to
 restart, browser print = PDF). Do not paste the HTML into chat and do not emit
 an `<artifact>` block.
@@ -180,7 +181,7 @@ def _adapt_prose(body: str) -> str:
     # plugin path; in the kit, simple-deck ships as a regular skill.
     body = re.sub(
         r"If `plugins/_official/examples/simple-deck/assets/template\.html` and its `references/layouts\.md` are readable from the project workspace",
-        "If `~/.agents/skills/od-simple-deck/references/layouts.md` exists",
+        "If `/home/user/.agents/skills/od-simple-deck/references/layouts.md` exists",
         body,
     )
     body = body.replace("the OD viewer's nested transform wrapper", "an embedding iframe's transform")
@@ -210,7 +211,7 @@ def extract(source_root: Path) -> DeckFramework:
         "packages/contracts/src/prompts/deck-framework.ts. Do not edit by hand. -->\n\n"
         + _adapt_directive(body, skeleton).rstrip()
         + "\n\nThe canonical skeleton is also available as a file: "
-        "`~/od/frameworks/deck-skeleton.html` — copy it instead of retyping it.\n\n"
+        "`/home/user/od/frameworks/deck-skeleton.html` — copy it instead of retyping it.\n\n"
         + HANDOFF_NOTE
     )
     return DeckFramework(skeleton_html=skeleton.rstrip() + "\n", directive_md=directive)
