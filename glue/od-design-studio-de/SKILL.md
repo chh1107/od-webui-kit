@@ -1,0 +1,70 @@
+---
+name: od-design-studio-de
+description: "Deutschsprachiger Einstieg für Design-Prototypen (Website, Landingpage, App-Screen, Dashboard, Wireframe, Präsentation, Geschäftsdokument). Gleicher Ablauf wie od-design-studio: Briefing klären, od-*-Vorlage und Designsystem wählen, HTML im Terminal bauen, Vorschau zeigen, selbst prüfen, iterieren."
+---
+
+# Design Studio (deutsch)
+
+Diese Fassung ist für Studierende gedacht, die auf Deutsch arbeiten. Sie
+nutzt dieselben Dateien und Regeln wie der englische Skill
+`od-design-studio`. **Lade `od-design-studio` mit `view_skill` und folge
+dessen Ablauf vollständig.** Hier stehen nur die Abweichungen für
+deutschsprachige Chats.
+
+## Wann verwenden
+
+- „Erstelle eine Landingpage / Website / Preisseite für meine Geschäftsidee …“
+- „Mach einen Prototyp für den App-Screen / das Onboarding / den Login …“
+- „Skizziere ein Wireframe / den Nutzerfluss …“
+- „Baue ein Pitch-Deck / eine Präsentation / ein Weekly Update …“
+- „Erstelle ein Dashboard / OKR-Board / einen Finanzbericht / eine PRD / eine Rechnung …“
+
+## Voraussetzungen
+
+Wie in `od-design-studio`: ein verbundenes Open Terminal mit installiertem
+Kit (`/home/user/od/CATALOG.md` existiert).
+
+## Ablauf
+
+1. **Sprache:** Antworte auf Deutsch. Dateinamen, Ordnernamen (`slug`),
+   CSS-Klassen und Code bleiben englisch.
+2. **Inhalte:** Schreibe sichtbare Texte im Prototyp auf Deutsch, außer die
+   Studierenden wünschen Englisch. Setze `<html lang="de">`. Verwende
+   deutsche Zahlen- und Datumsformate (1.234,56 €; 02.12.2026) und echte
+   Umlaute statt ae/oe/ue.
+3. **Rückfragen:** höchstens eine nummerierte Liste mit 3–4 Fragen, jeweils
+   mit Vorschlag, zum Beispiel:
+   1. Was soll entstehen? (Vorschlag: Landingpage)
+   2. Für wen und mit welchem Ziel? (Vorschlag: Gründer:innen, Anmeldung zur Warteliste)
+   3. Welcher Stil? (Vorschläge: `stripe`, `notion`, `duolingo`, `minimal` oder eigene Marke)
+   4. Umfang? (Vorschlag: 5 Abschnitte)
+4. **Textlänge:** Deutsche Texte sind etwa 30 % länger als englische.
+   Prüfe besonders Buttons, Navigation, Tabellen und Folientitel auf
+   Überlauf und lass lange Komposita umbrechen (`hyphens: auto` mit
+   `lang="de"`).
+5. **Abschluss:** kurze Zusammenfassung auf Deutsch: was gebaut wurde,
+   Dateipfad, Vorschau (Terminal → Browser-Tab → Ports → 8080 →
+   `<slug>/`), 2–3 Ideen für den nächsten Schritt.
+
+## Kurzreferenz
+
+| Was | Wo |
+|---|---|
+| Übersicht | `/home/user/od/CATALOG.md` |
+| Hauptablauf | Skill `od-design-studio` |
+| Eigene Arbeiten | `/home/user/projects/<slug>/index.html` |
+| Vorschau | `python3 -m http.server 8080 --directory /home/user/projects` |
+
+## Typische Fehler
+
+- Englische Platzhalter („Get started“, „Learn more“) bleiben stehen.
+  Übersetze alle sichtbaren Texte.
+- Gendergerechte Sprache: Folge den Vorgaben der Studierenden; ohne
+  Vorgabe neutrale Formulierungen („Studierende“, „Teams“) bevorzugen.
+- Rechtliche Seiten (Impressum, Datenschutz) nur als klar markierte
+  Platzhalter anlegen, keine Rechtstexte erfinden.
+
+## Prüfung
+
+`run_command`: `grep -c 'lang="de"' /home/user/projects/<slug>/index.html`
+liefert mindestens 1.

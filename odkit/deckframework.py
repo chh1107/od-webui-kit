@@ -190,7 +190,7 @@ def _adapt_prose(body: str) -> str:
     return body
 
 
-def extract(source_root: Path) -> DeckFramework:
+def extract(source_root: Path, home: str = "/home/user") -> DeckFramework:
     fw = source_root / FRAMEWORK_TS
     proto = source_root / PROTOCOL_TS
     if not fw.is_file() or not proto.is_file():
@@ -214,4 +214,6 @@ def extract(source_root: Path) -> DeckFramework:
         "`/home/user/od/frameworks/deck-skeleton.html` — copy it instead of retyping it.\n\n"
         + HANDOFF_NOTE
     )
+    if home != "/home/user":
+        directive = directive.replace("/home/user/", home.rstrip("/") + "/")
     return DeckFramework(skeleton_html=skeleton.rstrip() + "\n", directive_md=directive)

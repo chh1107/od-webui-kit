@@ -134,7 +134,7 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
     fw_dir = od_root / "frameworks"
     fw_dir.mkdir(parents=True, exist_ok=True)
     try:
-        fw = deckframework.extract(src)
+        fw = deckframework.extract(src, cur.home)
         (fw_dir / "deck-skeleton.html").write_text(fw.skeleton_html, encoding="utf-8")
         (fw_dir / "deck-framework.md").write_text(fw.directive_md, encoding="utf-8")
     except deckframework.ExtractError as exc:
@@ -178,14 +178,24 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         )
 
     # -- glue skills (hand-written, shipped verbatim) --------------------------
+    # Glue files are authored against the default home; re-target if configured.
     if glue_dir and glue_dir.is_dir():
+        glue_entries = []
         for gdir in sorted(p for p in glue_dir.iterdir() if (p / "SKILL.md").is_file()):
             meta, _ = frontmatter.parse((gdir / "SKILL.md").read_text(encoding="utf-8"))
             name = meta.get("name") or gdir.name
-            copy_tree(gdir, skills_root / name, [])
-            report.skills.insert(
-                0, {"name": name, "source": "glue", "category": "Start here", "mode": "studio", "description": meta.get("description", "")}
+            for f in copy_tree(gdir, skills_root / name, []):
+                _retarget_home(f, cur.home)
+            glue_entries.append(
+                {"name": name, "source": "glue", "category": "Start here", "mode": "studio", "description": meta.get("description", "")}
             )
+        report.skills[:0] = glue_entries
+        prompt = glue_dir / "system-prompt.md"
+        if prompt.is_file():
+            (out / "openwebui").mkdir(parents=True, exist_ok=True)
+            target = out / "openwebui" / "system-prompt.md"
+            shutil.copy2(prompt, target)
+            _retarget_home(target, cur.home)
 
     (od_root / "CATALOG.md").write_text(render_catalog(report, cur), encoding="utf-8")
     (od_root / "VERSION").write_text(
@@ -209,6 +219,13 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
     }
     (out / "build-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
+
+
+def _retarget_home(path: Path, home: str) -> None:
+    if home == "/home/user" or path.suffix not in {".md", ".html", ".txt"}:
+        return
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("/home/user/", home.rstrip("/") + "/"), encoding="utf-8")
 
 
 def write_skills_zip(skills_root: Path, target: Path) -> None:
