@@ -21,6 +21,7 @@ class Bundle:
     companions: list[str] = field(default_factory=list)
     brands: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
+    description: str | None = None
 
     def source_dir(self, source: Path) -> Path:
         return source / KIND_DIRS[self.kind] / self.id
@@ -75,7 +76,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
         if raw["id"] in seen:
             raise CurationError(f"bundle {raw['id']} listed twice")
         seen.add(raw["id"])
-        unknown = set(raw) - {"id", "kind", "category", "companions", "brands", "exclude"}
+        unknown = set(raw) - {"id", "kind", "category", "companions", "brands", "exclude", "description"}
         if unknown:
             raise CurationError(f"bundle {raw['id']}: unknown keys {sorted(unknown)}")
         bundles.append(
@@ -86,6 +87,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
                 companions=list(raw.get("companions", [])),
                 brands=list(raw.get("brands", [])),
                 exclude=list(raw.get("exclude", [])),
+                description=raw.get("description"),
             )
         )
     ds = data.get("design_systems", {})

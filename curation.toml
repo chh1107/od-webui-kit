@@ -13,6 +13,8 @@
 #               as supporting folders under od/ (not as skills)
 #   brands      design systems this bundle hard-depends on (added automatically)
 #   exclude     glob patterns (relative to the bundle) to leave out
+#   description replaces the upstream description (Open WebUI uses it to decide
+#               when to load the skill; some upstream ones describe a demo topic)
 
 [source]
 # Path of the Open Design checkout. Can be overridden with --source.
@@ -102,6 +104,7 @@ category = "Mobile"
 id = "login-flow"
 kind = "skill"
 category = "Mobile"
+description = "Mobile login and authentication screens (phone + SMS code, password, social sign-in) with default, loading and error states. Use for \"login\", \"sign in\", \"sign up\" or \"auth flow\" briefs."
 
 # ---------------------------------------------------------------- wireframes
 [[bundle]]
@@ -180,40 +183,47 @@ category = "Business documents"
 id = "data-report"
 kind = "skill"
 category = "Business documents"
+description = "Turn CSV, Excel or JSON data into a polished single-page visual report with KPI cards, Chart.js charts and a data table. Use for \"data report\", \"visualize this spreadsheet\" or \"KPI report\" briefs."
 
 # -------------------------------------------------------------------- decks
 [[bundle]]
 id = "simple-deck"
 kind = "template"
 category = "Presentations"
+description = "General-purpose horizontal-swipe HTML slide deck built from a seed template and eight tested slide layouts (cover, body, big stat, three points, pipeline, quote, before/after, closing). Default for \"make a deck\" or \"presentation\" briefs."
 
 [[bundle]]
 id = "weekly-update"
 kind = "template"
 category = "Presentations"
+description = "Weekly team update deck: headline number, what shipped, in flight, blocked, metrics and asks for next week. Use for \"weekly update\", \"status update\", \"standup deck\" or \"team report\" briefs."
 
 [[bundle]]
 id = "html-ppt-pitch-deck"
 kind = "template"
 category = "Presentations"
+description = "Startup fundraising pitch deck (problem, solution, traction, market, business model, team, the ask) using the html-ppt template family with keyboard navigation and themes. Use for \"pitch deck\", \"investor deck\" or \"demo day\" briefs."
 companions = ["html-ppt"]
 
 [[bundle]]
 id = "html-ppt-product-launch"
 kind = "template"
 category = "Presentations"
+description = "B2B product launch / sales proposal deck using the html-ppt template family with keyboard navigation and themes. Use for \"product launch\", \"sales deck\" or \"go-to-market presentation\" briefs."
 companions = ["html-ppt"]
 
 [[bundle]]
 id = "kami-deck"
 kind = "template"
 category = "Presentations"
+description = "Magazine-style horizontal swipe deck in the kami design system: parchment pages, ink-blue cover and chapter slides, serif type. Use for calm, editorial or academic presentations such as research reviews or lab meetings."
 brands = ["kami"]
 
 [[bundle]]
 id = "ib-pitch-book"
 kind = "template"
 category = "Presentations"
+description = "Investment-banking style pitch book: market map, comparable companies, valuation football field, sensitivity tables and strategic options, with confidentiality treatment. Use for \"pitch book\", \"M&A deck\" or \"strategic alternatives\" briefs."
 
 # ---------------------------------------------------- research, review, polish
 [[bundle]]
