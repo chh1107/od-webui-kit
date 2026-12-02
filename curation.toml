@@ -1,0 +1,264 @@
+# Curation for od-webui-kit.
+#
+# Every entry names a bundle folder in the Open Design checkout. `kind` decides
+# where the build looks for it: "template" -> design-templates/<id>,
+# "skill" -> skills/<id>. Everything listed here is copied, adapted and shipped;
+# everything else in Open Design is ignored.
+#
+# Optional per-entry keys:
+#   id          bundle folder name in Open Design (required)
+#   kind        "template" | "skill" (required)
+#   category    grouping shown in CATALOG.md (required)
+#   companions  other bundle folders this one reads at runtime; they are shipped
+#               as supporting folders under od/ (not as skills)
+#   brands      design systems this bundle hard-depends on (added automatically)
+#   exclude     glob patterns (relative to the bundle) to leave out
+
+[source]
+# Path of the Open Design checkout. Can be overridden with --source.
+path = "../open-design"
+
+[output]
+# Where the Open Terminal tree is written, relative to the build output dir.
+# Inside a student's sandbox, `od/` is expected at ~/od and skills at
+# ~/.agents/skills (the directory Open Terminal scans for machine skills).
+terminal_root = "terminal"
+skills_subdir = ".agents/skills"
+od_subdir = "od"
+# Prefix for skill names so they group together in Open WebUI's `$` picker.
+name_prefix = "od-"
+
+[defaults]
+# Brand used when a student does not pick one.
+design_system = "default"
+
+# ---------------------------------------------------------------- prototypes
+[[bundle]]
+id = "web-prototype"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "saas-landing"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "pricing-page"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "waitlist-page"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "faq-page"
+kind = "skill"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "blog-post"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "docs-page"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "dashboard"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "social-media-dashboard"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "kanban-board"
+kind = "template"
+category = "Web & product prototypes"
+
+[[bundle]]
+id = "mobile-app"
+kind = "template"
+category = "Mobile"
+
+[[bundle]]
+id = "mobile-onboarding"
+kind = "template"
+category = "Mobile"
+
+[[bundle]]
+id = "gamified-app"
+kind = "template"
+category = "Mobile"
+
+[[bundle]]
+id = "login-flow"
+kind = "skill"
+category = "Mobile"
+
+# ---------------------------------------------------------------- wireframes
+[[bundle]]
+id = "wireframe-sketch"
+kind = "template"
+category = "Wireframes (low fidelity)"
+
+[[bundle]]
+id = "wireframe-greybox"
+kind = "template"
+category = "Wireframes (low fidelity)"
+
+[[bundle]]
+id = "wireframe-annotated"
+kind = "template"
+category = "Wireframes (low fidelity)"
+
+[[bundle]]
+id = "wireframe-mobile-flow"
+kind = "template"
+category = "Wireframes (low fidelity)"
+
+# ---------------------------------------------------------------- marketing
+[[bundle]]
+id = "email-marketing"
+kind = "template"
+category = "Marketing & content"
+
+[[bundle]]
+id = "social-carousel"
+kind = "template"
+category = "Marketing & content"
+
+[[bundle]]
+id = "digital-eguide"
+kind = "template"
+category = "Marketing & content"
+
+# ---------------------------------------------------------- business documents
+[[bundle]]
+id = "pm-spec"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "team-okrs"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "finance-report"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "dcf-valuation"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "meeting-notes"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "hr-onboarding"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "invoice"
+kind = "template"
+category = "Business documents"
+
+[[bundle]]
+id = "data-report"
+kind = "skill"
+category = "Business documents"
+
+# -------------------------------------------------------------------- decks
+[[bundle]]
+id = "simple-deck"
+kind = "template"
+category = "Presentations"
+
+[[bundle]]
+id = "weekly-update"
+kind = "template"
+category = "Presentations"
+
+[[bundle]]
+id = "html-ppt-pitch-deck"
+kind = "template"
+category = "Presentations"
+companions = ["html-ppt"]
+
+[[bundle]]
+id = "html-ppt-product-launch"
+kind = "template"
+category = "Presentations"
+companions = ["html-ppt"]
+
+[[bundle]]
+id = "kami-deck"
+kind = "template"
+category = "Presentations"
+brands = ["kami"]
+
+[[bundle]]
+id = "ib-pitch-book"
+kind = "template"
+category = "Presentations"
+
+# ---------------------------------------------------- research, review, polish
+[[bundle]]
+id = "research-decision-room"
+kind = "skill"
+category = "Research & review"
+
+[[bundle]]
+id = "reference-design-contract"
+kind = "skill"
+category = "Research & review"
+
+[[bundle]]
+id = "critique"
+kind = "template"
+category = "Research & review"
+
+[[bundle]]
+id = "web-design-guidelines"
+kind = "skill"
+category = "Research & review"
+
+[[bundle]]
+id = "frontend-design"
+kind = "skill"
+category = "Research & review"
+
+# ------------------------------------------------------------------ brands
+# Design systems shipped under od/design-systems/. Only DESIGN.md, tokens.css,
+# USAGE.md, components.html and components.manifest.json are copied.
+[design_systems]
+include = [
+  # neutral starters
+  "default", "minimal", "clean", "modern", "corporate", "professional", "editorial",
+  # well-known brands students recognise
+  "airbnb", "apple", "stripe", "linear-app", "notion", "spotify", "ibm",
+  "shopify", "duolingo", "vercel", "nike",
+]
+files = ["DESIGN.md", "tokens.css", "USAGE.md", "components.html", "components.manifest.json"]
+
+# ------------------------------------------------------------------- craft
+[craft]
+# "*" ships every craft/*.md file (they are small and brand-agnostic).
+include = ["*"]
+
+# Supporting folders shipped with companions; per-folder excludes.
+[companion_excludes]
+html-ppt = ["docs/**", "scripts/**", "README.*.md"]
