@@ -196,6 +196,12 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             target = out / "openwebui" / "system-prompt.md"
             shutil.copy2(prompt, target)
             _retarget_home(target, cur.home)
+        agents = glue_dir / "AGENTS.md"
+        if agents.is_file():
+            # Open WebUI injects ~/AGENTS.md of the terminal user into every chat.
+            target = od_root / "AGENTS.md"
+            shutil.copy2(agents, target)
+            _retarget_home(target, cur.home)
 
     (od_root / "CATALOG.md").write_text(render_catalog(report, cur), encoding="utf-8")
     (od_root / "VERSION").write_text(

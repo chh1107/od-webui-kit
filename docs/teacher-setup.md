@@ -1,0 +1,197 @@
+# Teacher setup
+
+This guide sets up od-webui-kit for a class in an existing Open WebUI +
+Open Terminal installation. Pick **one** of the three delivery options
+in step 2; each one is complete on its own.
+
+## 0. What you need
+
+- Open WebUI with **native function calling** and **Builtin Tools**
+  enabled for the model you give students, plus the **Skills** builtin
+  category. Without those, skills are injected as plain text and the model
+  can't load the `od-*` skills on demand.
+- Open Terminal connected to Open WebUI, either one container per student
+  (the Terminals orchestrator) or one container in multi-user mode (see
+  the caveats in step 2).
+- A strong tool-calling model (frontier class). Small local models
+  usually fail at the multi-step build → preview → fix loop.
+- On the build machine: Python 3.11+ and a checkout of
+  [Open Design](https://github.com/nexu-io/open-design).
+
+## 1. Build the kit
+
+```bash
+git clone https://github.com/nexu-io/open-design ~/git/open-design   # once
+cd ~/git/od-webui-kit
+python3 build.py --source ~/git/open-design
+python3 -m unittest            # optional: checks the build against Open WebUI limits
+```
+
+Output:
+
+| Path | Use |
+|---|---|
+| `dist/terminal/` | goes into each student sandbox (`.agents/skills/` + `od/`) |
+| `dist/openwebui/od-skills.zip` | import into Workspace → Skills (option C) |
+| `dist/openwebui/system-prompt.md` | optional model system prompt |
+| `dist/build-manifest.json` | what was packaged, from which Open Design commit, warnings |
+
+To change the selection (skills, brands), edit `curation.toml` and
+rebuild. To update to a newer Open Design version, run `git pull` in the
+checkout and rebuild.
+
+> If your sandboxes do not use `/home/user` as the home directory, set
+> `home` in `curation.toml` before building. Open Terminal's file tools do
+> not expand `~`, so the skills contain absolute paths.
+
+## 2. Put the kit into the student sandboxes
+
+### Option A (recommended): custom Open Terminal image
+
+The kit is baked into the image and linked into every home directory at
+start-up. Students can't break the shared templates, and rebuilding the
+image updates everyone.
+
+```bash
+cd ~/git/od-webui-kit
+python3 build.py --source ~/git/open-design
+docker build -f deploy/Dockerfile -t registry.example.edu/open-terminal-design:2026w .
+docker push registry.example.edu/open-terminal-design:2026w
+```
+
+Then use that image wherever you used `ghcr.io/open-webui/open-terminal`:
+
+- **Terminals orchestrator:** set the terminal's *Image* in Open WebUI
+  (Settings → Integrations → your Terminals connection → terminal →
+  Image), or set `TERMINALS_IMAGE` for the default.
+- **Single container:** `docker run … registry.example.edu/open-terminal-design:2026w`.
+- **Multi-user container** (`OPEN_TERMINAL_MULTI_USER=true`): the image
+  puts the links into `/etc/skel`, so every newly created student account
+  gets them. Accounts that existed before the image change: run
+  `docker exec <container> sudo -u <student> od-install-kit /home/<student>`.
+
+To use a different base tag (for example `:slim`), add
+`--build-arg BASE_IMAGE=ghcr.io/open-webui/open-terminal:slim`.
+
+### Option B: copy into existing sandboxes
+
+Without a custom image, copy `dist/terminal/` into each home directory.
+For a single container:
+
+```bash
+docker cp dist/terminal/. open-terminal:/home/user/
+docker exec open-terminal sudo chown -R user:user /home/user/od /home/user/.agents
+```
+
+For a persistent volume mounted on the host, `python3 build.py --install
+/path/to/home` does the same. These copies are private, so students can
+edit or delete them, and updates have to be copied again.
+
+### Option C: Open WebUI workspace skills (no terminal skills)
+
+Import `dist/openwebui/od-skills.zip` via **Workspace → Skills → Import**,
+then set each skill's access to your class group (or public). This makes
+the skills appear in the `$` picker even before a terminal is connected.
+
+The skills still read design systems, craft rules and seeds from
+`/home/user/od/` and `/home/user/.agents/skills/` inside the terminal, so
+you must also do option A or B. Pick option C on top of A/B only if you
+want workspace-level skills: sharing, version history, editing in the UI.
+If you use both, students see each skill twice (workspace and machine);
+deactivate one set.
+
+Recommended Open Terminal setting: `OPEN_TERMINAL_EXECUTE_TIMEOUT=10`, so
+short commands return their output straight away (Terminals: set it in the
+terminal's environment variables).
+
+The kit also places `~/AGENTS.md` (pointing at `~/od/AGENTS.md`) in each
+home, unless one already exists. Open WebUI adds that file to every chat on
+the terminal, so any model picks up the studio rules, not only the Design
+Studio model.
+
+## 3. Create a "Design Studio" model (recommended)
+
+Workspace → Models → **New model**:
+
+- **Base model:** your strongest tool-calling model.
+- **System prompt:** paste the text from `dist/openwebui/system-prompt.md`
+  (everything below the line).
+- **Capabilities / Builtin Tools:** enable them, including the **Skills**
+  category.
+- **Function calling:** Default or Native (not Legacy).
+- **Skills:** attach `od-design-studio` and `od-design-studio-de` (when
+  they come from the terminal, attaching isn't needed; they are listed
+  automatically and the system prompt loads them).
+- **Terminal:** students pick the kit machine with the cloud icon in the
+  chat input (Machines). Restrict the connection's **Access** to the class
+  group in Settings → Integrations.
+- **Access:** share with your class group.
+
+Optional admin settings (Settings → General):
+
+- Raise **Skill Read Limit** to 40000 so long skills (ib-pitch-book,
+  research-decision-room) load in one read.
+
+## 4. Smoke test (5 minutes)
+
+As a student account, in a new chat with the Design Studio model:
+
+1. `Check that the design kit is installed.` The model should run the
+   verification from `od-design-studio` and report 40+ `od-*` skills.
+2. `Make a landing page for a campus bike-sharing startup, Stripe style.`
+   Expected: at most a few clarifying questions, then
+   `/home/user/projects/<slug>/index.html` is written and a server on port
+   8080 is started.
+3. Open the terminal's **Browser** tab → **Ports** → **8080** → the
+   project folder. The page should render with Stripe's colours and
+   typography.
+4. `Make the hero darker and add a FAQ.` Only those parts should change.
+5. `Turn this into a 6-slide pitch deck.` A deck should appear with arrow
+   key navigation; print-to-PDF should give one page per slide.
+
+If step 1 fails, check that `/home/user/od/CATALOG.md` exists inside the
+terminal (`ls -la ~/od ~/.agents/skills | head`).
+
+## Previewing: options and caveats
+
+- **Browser tab (default):** Open Terminal detects listening ports and
+  Open WebUI proxies them; nothing has to be opened in a firewall. The
+  skills always use port 8080 serving `/home/user/projects`.
+- **Multi-user single container:** all students share one network
+  namespace, so only one of them can hold port 8080. The studio skill
+  tells the model to pick a per-user port when 8080 shows someone else's
+  files. One container per student (Terminals) avoids this entirely.
+- **File preview:** `display_file` opens the HTML in Open WebUI's file
+  viewer. Scripts may not run there, depending on version.
+- **Download:** students can download `index.html` (or a zipped project
+  folder) from the terminal's file browser and open it locally. All
+  templates produce self-contained files, except the html-ppt decks
+  (the model copies their CSS/JS into the project folder).
+
+## What students will *not* get compared to Open Design
+
+- No live comment mode, Tweaks panel or design-system picker in the UI.
+  Students say "change the pricing table", not click on it.
+- No image, video or audio generation. Those bundles were left out on
+  purpose (API keys, cost).
+- No automatic lint pass. The model runs a self-check from the studio
+  skill instead.
+
+## Updating and maintenance
+
+- **New Open Design version:** `git -C ~/git/open-design pull`, rebuild,
+  rerun `python3 -m unittest`, rebuild the image.
+- **Change the selection:** edit `curation.toml` (`[[bundle]]` entries,
+  `[design_systems].include`), rebuild.
+- **Warnings** in the build output (also in `build-manifest.json`) point
+  to things worth a look, such as craft files a template asks for that
+  Open Design doesn't ship. They don't break the kit.
+
+## Licences
+
+Open Design is Apache-2.0; see `NOTICE`. Some bundles carry their own
+licence file, for example `html-ppt` (MIT), `frontend-design` and
+`web-design-guidelines`; those files ship inside the bundle folders. Brand
+design systems describe real companies' public visual languages and are
+meant for education and prototyping, not for passing off student work
+as official material from those brands.

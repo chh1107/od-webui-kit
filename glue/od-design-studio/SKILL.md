@@ -32,6 +32,9 @@ deployment to the public internet.
 - Use native tool calling. The tools are `run_command`, `read_file`,
   `write_file`, `replace_file_content`, `list_files` and `display_file`.
   Paths must be absolute (`/home/user/…`); the file tools do not expand `~`.
+  `run_command` returns at once unless you pass `wait` (seconds); use
+  `wait: 10` for short commands, or read the output later with
+  `get_process_status`.
 
 ## How to Run
 
@@ -100,7 +103,7 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 6. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
    nothing answers, start
    `python3 -m http.server 8080 --directory /home/user/projects` without
-   waiting for it to finish. Tell the student: open the terminal's
+   `wait` (it keeps running). Tell the student: open the terminal's
    **Browser** tab → **Ports** → **8080** → `<slug>/`. Mention
    `display_file` as a fallback.
 
@@ -145,7 +148,9 @@ the full HTML into the chat.
   not available here; the skill's *Runtime notes* say what to do instead.
 - **Several servers.** One `http.server` on port 8080 serving
   `/home/user/projects` is enough for all projects; don't start one per
-  project.
+  project. If port 8080 answers but does not show this student's projects
+  (shared multi-user terminal), pick a free port such as
+  `$((8100 + $(id -u) % 800))` and tell the student that port instead.
 - **External images.** Do not hotlink random image URLs; they break.
   Use labelled placeholders or images the student uploads (copy them into
   the project folder and reference them relatively).

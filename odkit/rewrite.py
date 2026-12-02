@@ -149,7 +149,7 @@ def runtime_notes(
         "",
         f"- **Skill files:** `{paths.skill_dir(name)}/`. Paths in the workflow such as "
         "`assets/…`, `references/…` or `example.html` are relative to that folder. "
-        "Read them with the file tools (`read_file`) or `run_command` (`cat`, `ls`).",
+        "Read them with the file tools (`read_file`) or `run_command` (`cat`, `ls`; pass `wait` so output comes back).",
     ]
     if has_assets:
         lines.append(
