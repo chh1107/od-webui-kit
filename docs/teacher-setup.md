@@ -136,9 +136,10 @@ Workspace → Models → **New model**:
 - **Skills:** attach `od-design-studio` and `od-design-studio-de` (when
   they come from the terminal, attaching isn't needed; they are listed
   automatically and the system prompt loads them).
-- **Terminal:** students pick the kit machine with the cloud icon in the
-  chat input (Machines). Restrict the connection's **Access** to the class
-  group in Settings → Integrations.
+- **Terminal:** keep the **Terminal** capability on and set **Default
+  machine** to the kit terminal, so every chat with the model starts on
+  it and students never pick a machine. Restrict the connection's
+  **Access** to the class group in Settings → Integrations.
 - **Access:** share with your class group.
 - **Prompts (starter chips):** in the model's **Prompts** row choose
   *Customize* and add, for example: "What can you do for me?", "Check my

@@ -9,10 +9,9 @@ leaves a file in your project folder, and the next step builds on it.
 ## Getting started
 
 1. In Open WebUI, start a new chat with the **Design Studio** model.
-2. Select the design terminal: cloud icon in the chat input → **Machines**.
-3. Type **`/od-studio-tour`** (or ask "What can you do for me?"). The studio
+2. Type **`/od-studio-tour`** (or ask "What can you do for me?"). The studio
    explains its phases and looks at what you already have.
-4. Work phase by phase. Type `/` to see the `od-…` commands: each one opens
+3. Work phase by phase. Type `/` to see the `od-…` commands: each one opens
    a small form, so you don't have to write long prompts.
 
 ## Your project, step by step
@@ -141,11 +140,10 @@ klickbaren Prototyp, einem Nutzertest und dem Pitch. Jeder Schritt legt
 eine Datei in deinem Projektordner ab, auf der der nächste aufbaut.
 
 1. Starte in Open WebUI einen neuen Chat mit dem Modell **Design Studio**.
-2. Wähle das Design-Terminal aus: Wolken-Symbol im Eingabefeld → **Machines**.
-3. Tippe **`/od-studio-tour`** (oder frag „Was kannst du für mich tun?“) und
+2. Tippe **`/od-studio-tour`** (oder frag „Was kannst du für mich tun?“) und
    wähle „Deutsch“. Das Studio erklärt seine Phasen und schaut, was du
    schon hast.
-4. Arbeite Phase für Phase. Mit `/` siehst du die `od-…`-Befehle; jeder
+3. Arbeite Phase für Phase. Mit `/` siehst du die `od-…`-Befehle; jeder
    öffnet ein kleines Formular, lange Prompts sind nicht nötig.
 
 ## Dein Projekt Schritt für Schritt
