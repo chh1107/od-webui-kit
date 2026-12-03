@@ -30,10 +30,11 @@ python3 -m unittest            # optional: checks the build against Open WebUI l
 
 `fetch.py` checks out three MIT-licensed repositories into `vendor/`:
 marketingskills (copywriting, marketing psychology), superpowers
-(brainstorming) and gstack (the design-audit checklist). Without it the
-build still works, but skips `od-brainstorming`, `od-copywriting`,
-`od-marketing-psychology` and `od-design-audit` and says so in its
-warnings.
+(brainstorming) and gstack (the design-audit checklist). It also downloads
+18 open-licence web fonts from the npm registry (Fontsource, about 8 MB
+before trimming, 3.6 MB shipped). Without it the build still works, but
+skips `od-brainstorming`, `od-copywriting`, `od-marketing-psychology` and
+`od-design-audit`, ships no fonts, and says so in its warnings.
 
 Output:
 
@@ -180,6 +181,17 @@ terminal (`ls -la ~/od ~/.agents/skills | head`).
   templates produce self-contained files, except the html-ppt decks
   (the model copies their CSS/JS into the project folder).
 
+## Fonts
+
+Brand typefaces (Söhne for Stripe, Cereal for Airbnb, SF Pro for Apple, …)
+are proprietary and can't be shipped. The kit ships open look-alikes, and
+each brand's `FONTS.md` tells the model which to load. Pages therefore
+look close to the brand, not identical, and the model says which
+substitutes it used. All fonts are loaded from the project folder, never
+from Google Fonts or another CDN: previews work offline, submissions are
+self-contained, and published pages don't send visitors' IP addresses to
+a font provider (a GDPR issue in Germany since LG München I, 2022).
+
 ## What students will *not* get compared to Open Design
 
 - No live comment mode, Tweaks panel or design-system picker in the UI.
@@ -194,7 +206,7 @@ terminal (`ls -la ~/od ~/.agents/skills | head`).
 - **New Open Design version:** `git -C ~/git/open-design pull`, rebuild,
   rerun `python3 -m unittest`, rebuild the image.
 - **New third-party versions:** `python3 fetch.py --latest` shows whether
-  the pinned commits are behind. To move a pin, put the new commit in the
+  the pinned commits and font versions are behind. To move a pin, put the new commit in the
   `[[upstream]]` entry of `curation.toml`, then run `python3 fetch.py`,
   `python3 build.py` and `python3 -m unittest`. If gstack renamed a heading
   that an `[[extract]]` uses, the build warns and skips `od-design-audit`
@@ -211,7 +223,9 @@ Open Design is Apache-2.0; see `NOTICE`. Some bundles carry their own
 licence file, for example `html-ppt` (MIT), `frontend-design` and
 `web-design-guidelines`; those files ship inside the bundle folders. The
 third-party skills (marketingskills, superpowers, gstack) are MIT; their
-licence texts ship in each skill folder and in `~/od/licenses/`. Brand
+licence texts ship in each skill folder and in `~/od/licenses/`. The fonts
+are under the SIL Open Font License, which allows bundling them with
+student projects; each font folder contains its `LICENSE`. Brand
 design systems describe real companies' public visual languages and are
 meant for education and prototyping, not for passing off student work
 as official material from those brands.

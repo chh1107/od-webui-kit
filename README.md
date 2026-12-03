@@ -28,7 +28,7 @@ for Open WebUI:
 
 ```bash
 git clone https://github.com/nexu-io/open-design ../open-design
-python3 fetch.py                 # third-party skills at their pinned commits → vendor/
+python3 fetch.py                 # third-party skills and open fonts, pinned → vendor/
 python3 build.py                 # → dist/
 python3 -m unittest              # optional checks (needs the checkouts)
 docker build -f deploy/Dockerfile -t open-terminal-design .   # optional image
@@ -65,6 +65,10 @@ German).
 - **19 design systems**: neutral starters, well-known brands (Stripe,
   Notion, Airbnb, Apple, Duolingo, …) and `kami`.
 - **All craft rules**, the deck skeleton and the deck framework rules.
+- **18 open-licence web fonts** (Inter, Inter Tight, Figtree, Geist, IBM
+  Plex, Source Serif/Code, Nunito, Oswald, …) as local woff2, with a
+  `FONTS.md` per brand naming the open substitute for each proprietary
+  brand face (Söhne → Inter Tight, Cereal → Figtree, …). No font CDNs.
 
 Left out on purpose: media generation (needs API keys), Figma and GSAP
 skills, Chinese-platform templates, and the remaining Open Design stubs
@@ -75,12 +79,13 @@ any of this.
 
 ```
 curation.toml        what to ship (bundles, upstream pins, extracts, brands, paths)
-fetch.py             check out pinned third-party repos into vendor/ (not committed)
+fetch.py             fetch pinned third-party repos and fonts into vendor/ (not committed)
 build.py             CLI entry point
 odkit/
   frontmatter.py     YAML-subset parser for SKILL.md (verified against PyYAML on all 540 upstream files)
   curation.py        config loading and validation
   upstream.py        git fetch/check of pinned upstream repos
+  fonts.py           Fontsource fetch, font.css generation, brand → open font mapping
   rewrite.py         SKILL.md adaptation (runtime notes, path rewrites, descriptions)
   deckframework.py   evaluates the deck framework TypeScript constants
   package.py         terminal tree, catalog, Open WebUI zip, manifest
@@ -98,7 +103,8 @@ dist/
 │   ├── .agents/skills/od-*/      skills (Open Terminal lists these automatically)
 │   └── od/
 │       ├── CATALOG.md
-│       ├── design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,components.*}
+│       ├── design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md,components.*}
+│       ├── fonts/<id>/           open web fonts: font.css + woff2 + OFL LICENSE
 │       ├── craft/*.md
 │       ├── frameworks/deck-skeleton.html, deck-framework.md
 │       ├── references/gstack/    audit checklist, scoring, hard rules (for od-design-audit)
@@ -114,5 +120,6 @@ dist/
 
 Apache-2.0 (see `LICENSE`, `NOTICE`). Packaged content belongs to the Open
 Design contributors and, for some bundles, to their upstream authors
-(marketingskills, superpowers and gstack are MIT); their licence files ship
-with the bundles and in `od/licenses/`.
+(marketingskills, superpowers and gstack are MIT; fonts are SIL OFL); their
+licence files ship with the bundles, in `od/licenses/` and in each
+`od/fonts/<id>/`.

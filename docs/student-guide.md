@@ -76,6 +76,10 @@ reference website.
   numbers yourself.
 - Brand styles are for learning and prototyping. Don't present your work
   as official material of those companies.
+- Brand fonts are usually not free to use, so the AI swaps in a similar
+  open font (for example Inter Tight instead of Stripe's Söhne) and tells
+  you which. The fonts are inside your project's `fonts/` folder, so the
+  page looks the same when you download or submit it.
 
 ---
 
@@ -157,3 +161,8 @@ eine Referenz-Website.
   Zahlen selbst prüfen.
 - Markenstile dienen dem Lernen und Prototyping. Gib deine Arbeit nicht als
   offizielles Material dieser Unternehmen aus.
+- Markenschriften sind meist nicht frei nutzbar. Die KI verwendet deshalb
+  eine ähnliche offene Schrift (zum Beispiel Inter Tight statt Söhne bei
+  Stripe) und sagt dir, welche. Die Schriften liegen im Ordner `fonts/`
+  deines Projekts, die Seite sieht also auch nach dem Herunterladen oder
+  Abgeben gleich aus.

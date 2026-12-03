@@ -6,9 +6,9 @@ reasons behind these choices are in [design-notes.md](design-notes.md).
 ## Commands
 
 ```bash
-python3 fetch.py               # check out pinned third-party repos into vendor/
+python3 fetch.py               # pinned third-party repos and fonts into vendor/
 python3 fetch.py --check       # status only; exit 1 if something is missing or off-pin
-python3 fetch.py --latest      # compare pins with the upstream default branch
+python3 fetch.py --latest      # compare pins with upstream (commits, font versions)
 python3 build.py               # build dist/ from ../open-design (curation.toml [source])
 python3 build.py --source PATH --out DIR
 python3 build.py --strict      # exit 1 on any warning (useful in CI)
@@ -28,26 +28,34 @@ image additionally needs Docker.
 2. **Design systems:** for each brand in `[design_systems].include`, the
    default brand and any bundle's `brands`, copy the files listed in
    `[design_systems].files`.
-3. **Companions:** copy each bundle's `companions` folder once to
-   `od/companions/<id>/`, applying `[companion_excludes]`.
-4. **Deck framework:** `deckframework.extract()` → `od/frameworks/`.
+3. **Fonts:** for each fetched `[[font]]`, write `od/fonts/<id>/`
+   (latin + latin-ext woff2, rewritten `font.css`, `LICENSE`). Then map each
+   brand's `--font-display/body/mono` (first `:root` block) through
+   `[font_substitutes]` and write `od/design-systems/<brand>/FONTS.md`.
+   Unmapped non-system faces → warning.
+4. **Companions:** copy each bundle's `companions` folder once to
+   `od/companions/<id>/`, applying `[companion_excludes]`. For entries in
+   `[companion_fonts]`, replace web-font `@import`s with local imports
+   and copy the fonts next to the CSS file, renamed to the family names
+   the companion uses.
+5. **Deck framework:** `deckframework.extract()` → `od/frameworks/`.
    On failure the build warns and continues.
-5. **Upstreams:** check every `[[upstream]]` checkout. Missing → warning
+6. **Upstreams:** check every `[[upstream]]` checkout. Missing → warning
    and its bundles are skipped; wrong commit → warning, used anyway. Copy
    each licence to `od/licenses/<name>-LICENSE`.
-6. **Extracts:** for each `[[extract]]`, copy the lines from the `start`
+7. **Extracts:** for each `[[extract]]`, copy the lines from the `start`
    heading up to (not including) `end` into `to`, with a provenance
    comment. A heading that isn't found → warning, file not written.
-7. **Skills:** for every `[[bundle]]`, rewrite `SKILL.md` (below), copy the
+8. **Skills:** for every `[[bundle]]`, rewrite `SKILL.md` (below), copy the
    bundle folder (minus `exclude`, `AGENTS.md`, `CLAUDE.md`, `.DS_Store`,
    `node_modules`, `__pycache__`; symlinks are refused because Open WebUI
    rejects them), write `od-meta.json`, add the upstream `LICENSE` for
    third-party skills, and check Open WebUI limits.
-8. **Glue:** copy every `glue/<skill>/` verbatim (re-targeting `/home/user`
+9. **Glue:** copy every `glue/<skill>/` verbatim (re-targeting `/home/user`
    if `home` differs). A `[[glue]]` entry's `requires` paths must exist in
    the build output or the skill is skipped with a warning. Also ship
    `glue/system-prompt.md` → `openwebui/` and `glue/AGENTS.md` → `od/`.
-9. **Catalog and metadata:** `od/CATALOG.md`, `od/VERSION`,
+10. **Catalog and metadata:** `od/CATALOG.md`, `od/VERSION`,
    `openwebui/od-skills.zip`, `build-manifest.json`.
 
 ## What the rewriter does
@@ -70,6 +78,7 @@ is the bundle's `description` override if set, else upstream
 | Seed files: copy before editing | bundle has `assets/` |
 | Design system (fixed brand) | bundle has `brands` |
 | Design system (choose, else default) | `od.design_system.requires` true, or absent and mode isn't `utility`/`design-system` |
+| Fonts (follow `FONTS.md`) | same condition; fixed-brand skills get it in the brand line |
 | Design system: brings its own look | otherwise |
 | Craft rules | `od.craft.requires` (missing slugs → warning) |
 | Deck framework / deck runtime | `od.mode = deck`; generic skeleton unless the body mentions `assets/template.html` or the bundle has companions |
@@ -171,6 +180,23 @@ dependent glue skill is skipped until `start`/`end` are updated.
 compare the generated tree with the previous one (keep the old `dist/`
 aside and run `diff -r old-dist/terminal dist/terminal`).
 
+### Fonts
+
+- **Add a brand** whose tokens name a new non-system face: the build warns
+  `no open substitute for …`. Add an entry to `[font_substitutes]`
+  (case-insensitive family name → `font` id + `why`), adding a `[[font]]` if
+  the substitute isn't shipped yet.
+- **Add a font:** `[[font]]` with `id` (the Fontsource package name),
+  `family` (exactly as in the package's CSS, variable fonts end in
+  "Variable"), `package` (`@fontsource-variable/…` preferred, else
+  `@fontsource/…` with `weights`), `version`. Only OFL families; check the
+  package's `LICENSE`. Then `python3 fetch.py`.
+- **Update fonts:** `python3 fetch.py --latest`, bump `version`, fetch, build.
+- **Companion with CDN fonts:** add `[companion_fonts."<id>"]` with `file`
+  and family → font id lines.
+- **Subsets** are latin + latin-ext (`SUBSETS` in `odkit/fonts.py`).
+  Classes in other scripts would need more subsets, and CJK fonts are large.
+
 ### Change brands, home directory or prefix
 
 `[design_systems].include`, `[output].home`, `[output].name_prefix` in
@@ -195,7 +221,8 @@ ending in a period).
 | `tests/test_frontmatter.py` | YAML subset parser | nothing |
 | `tests/test_rewrite.py` | descriptions, runtime notes, body rewrites, upstream profile, custom home | nothing |
 | `tests/test_curation.py` | config validation, section extraction | nothing |
-| `tests/test_build.py` | deck framework extraction and a full build: Open WebUI limits, Open Terminal parser parity, referenced paths exist, no dangling links, ZIP layout, companions, upstream skills, extracts, manifest | Open Design checkout (`OD_SOURCE`); upstream tests skip without `fetch.py` |
+| `tests/test_fonts.py` | brand → substitute mapping, `FONTS.md`, subset filtering, integrity check, font config validation | nothing |
+| `tests/test_build.py` | deck framework extraction and a full build: Open WebUI limits, Open Terminal parser parity, referenced paths exist, no `/home/user` in shell commands, no dangling links, ZIP layout, companions, upstream skills, extracts, fonts shipped and mapped, no font CDN in kit files, manifest | Open Design checkout (`OD_SOURCE`); upstream tests skip without `fetch.py` |
 
 Build-level tests skip automatically when no Open Design checkout is found.
 

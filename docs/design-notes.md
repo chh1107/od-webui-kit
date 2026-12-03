@@ -66,7 +66,8 @@ Copying only the skill folders drops all of this:
 | Output and preview | Runtime notes say: write files to `/home/user/projects/<slug>/`, ignore `<artifact>` instructions, serve with one `python3 -m http.server 8080`, preview in the terminal's Browser tab. |
 | Discovery, designer charter, self-critique | Hand-written skill `od-design-studio` (plus `od-design-studio-de`): clarify → pick a template and brand → read craft rules → build → preview → self-check → refine. It condenses Open Design's slim charter and anti-slop rules. |
 | Standing instructions on every turn | `glue/system-prompt.md` for a "Design Studio" model, and `~/AGENTS.md`, which Open WebUI adds to every chat on a terminal. |
-| Catalog / picker UI | Generated `~/od/CATALOG.md`: every skill, brand, craft file and framework. |
+| Catalog / picker UI | Generated `~/od/CATALOG.md`: every skill, brand, craft file, font and framework. |
+| (not done by Open Design either) Brand fonts | Open-licence substitutes shipped in `~/od/fonts/`, mapped per brand in generated `FONTS.md` (§6.10). |
 
 What students still don't get: comment mode and the Tweaks panel (they
 say "change the pricing table" instead of clicking it), the design-system
@@ -231,6 +232,50 @@ demand), the optional system prompt (consistent behaviour on the Design
 Studio model), and `~/AGENTS.md` (any model on the kit terminal). Each is
 short and points at the others rather than repeating everything.
 
+### 6.10 Fonts: ship open substitutes, never a CDN
+
+Found in the live test: a Stripe-style page asked for Söhne, which isn't
+installed and can't be (Klim, commercial). Every brand has this problem.
+`tokens.css` names typefaces but no design system ships font files, most
+brand faces are proprietary (Söhne, Airbnb Cereal, SF Pro, Circular,
+Futura ND, Helvetica Now, Neue Haas, Feather), and even the open ones
+(Inter, IBM Plex, Geist) aren't installed in the sandbox's preview
+browser. Without help, pages fall back to Arial and lose the brand feel the
+design systems are meant to teach.
+
+The kit therefore:
+
+- pins open-licence (SIL OFL) web fonts as Fontsource npm packages
+  (`[[font]]` in `curation.toml`); `fetch.py` downloads them and checks the
+  registry's sha512 integrity;
+- ships only the latin and latin-ext subsets as woff2 (enough for English
+  and German; 2.7 MB for 18 families) under `~/od/fonts/<id>/`, each with a
+  rewritten `font.css` and its OFL `LICENSE`;
+- maps brand faces to substitutes in `[font_substitutes]`, each with a
+  reason (for example Söhne → Inter Tight, Cereal → Figtree, Futura ND →
+  Oswald, Feather → Nunito, Charter/Georgia → Gelasio), and generates
+  `FONTS.md` per brand: role, brand face, substitute, why, copy commands,
+  `<link>` tags and the token line to use;
+- tells the model in the runtime notes, the studio skill's build and
+  self-check steps, the system prompt and `AGENTS.md`;
+- rewrites the html-ppt companion's `fonts.css`, which `@import`s eight
+  Google Fonts, to import local copies. The CJK Noto faces are left out;
+  system fonts render CJK text.
+
+Why local files instead of linking Google Fonts: prototypes must work
+offline and in terminals with restricted egress; submitted projects stay
+self-contained; and embedding Google Fonts on a published page sends
+visitors' IP addresses to Google, which a German court (LG München I,
+3 O 17493/20, January 2022) held to be a GDPR violation without consent.
+Fontsource keeps versions pinnable and includes licence files; the OFL
+allows bundling and redistribution.
+
+Known limits: substitutes are look-alikes, not the brand face; OpenType
+features a brand relies on (Stripe's `ss01`) may not exist in the
+substitute and are ignored; some Open Design template seeds still hard-code
+Google Fonts links in their own `example.html` previews or seed templates
+(the waitlist seed gets a runtime note to replace them).
+
 ## 7. Verification
 
 - **Frontmatter parser:** output compared with PyYAML on all 540
@@ -241,13 +286,21 @@ short and points at the others rather than repeating everything.
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 44 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 54 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
   `](../` links or `.od-skills/` paths remain, ZIP layout, companion
   excludes, upstream licences and notes, and that extracts contain exactly
   their section.
+- **Fonts:** headless Chromium (Playwright) loaded a Stripe page built
+  exactly per its `FONTS.md` and an html-ppt deck copied per Recipe A:
+  headings, body and code rendered in Inter Tight, Inter and Source Code
+  Pro from local files, with no external requests.
+- **Shell paths:** in a live multi-user Open Terminal the file tools mapped
+  `/home/user` to the student's home and shell commands did not, which is
+  what §6.3 now handles; a build test rejects `/home/user` inside shell
+  commands.
 - **`install-kit.sh`:** tested for repeat runs, existing user skills,
   `--copy` mode, stale links and `/etc/skel`-style copying.
 - **Not verified here:** building the Docker image and a live Open WebUI
