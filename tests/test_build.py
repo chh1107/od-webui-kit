@@ -156,6 +156,16 @@ class BuildTests(unittest.TestCase):
                 with self.subTest(skill=d.name, path=rel):
                     self.assertTrue((self.term / rel).exists(), rel)
 
+    def test_shell_commands_use_tilde(self):
+        """Shell commands run as the student (sudo -u); only file tools map
+        /home/user to the real home in multi-user mode."""
+        home = re.escape(self.cur.home.rstrip("/"))
+        shell = re.compile(r"`(?:cp|ls|cat|curl|test|grep|python3|mkdir|cd|rm|mv|find|unzip|zip)\b[^`]*" + home + r"/[^`]*`")
+        files = [p for p in self.term.rglob("*.md")]
+        for f in files:
+            with self.subTest(file=str(f.relative_to(self.term))):
+                self.assertIsNone(shell.search(f.read_text(encoding="utf-8")))
+
     def test_no_dangling_relative_links(self):
         for d in self.skill_dirs():
             text = (d / "SKILL.md").read_text(encoding="utf-8")

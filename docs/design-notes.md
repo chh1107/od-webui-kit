@@ -139,15 +139,27 @@ keeps the diff to upstream small and makes updates safe.
 The original frontmatter is reduced to `name` and `description` (what
 Open WebUI uses) and saved in full as `od-meta.json` next to each skill.
 
-### 6.3 Absolute paths, `/home/user`
+### 6.3 Two path spellings: `/home/user/…` for file tools, `~/…` for the shell
 
 Open Terminal's file tools (`read_file`, `write_file`, …) resolve relative
-paths against the home directory but do **not** expand `~`. So every path
-written into a skill is absolute. `/home/user` is the Open Terminal image's
-user. In multi-user mode Open Terminal rewrites `/home/user/...` to the
-requesting user's home, so one text works for every student. A different
-home can be set with `home` in `curation.toml`; the build re-targets the
-hand-written files too.
+paths against the home directory but do **not** expand `~`, so file paths
+in the skills are absolute, under `/home/user` (the Open Terminal image's
+user). In multi-user mode the file tools rewrite `/home/user/...` to the
+requesting student's home, so one text works for every student.
+
+Shell commands get no such rewrite. `run_command` runs them as the
+student's own account (`sudo -u <student> bash -c …`), and in multi-user
+mode `/home/user` is a different, locked account. So every shell command
+the kit writes (preview server, `cp` of seeds, `ls`, checks) uses `~/…`,
+which bash expands to the real home in every mode. `Paths.sh()` in
+`odkit/rewrite.py` produces that spelling, the runtime notes and
+`AGENTS.md` state the rule, and a build test fails if a shell command in
+the output uses the absolute form. This was found in a live multi-user
+test: a capable model worked around it; a weaker one would have reported
+a missing kit.
+
+A different home can be set with `home` in `curation.toml`; the build
+re-targets the hand-written files too.
 
 ### 6.4 Deck framework: extract, don't copy by hand
 

@@ -23,10 +23,16 @@ DESCRIPTION_LIMIT = 1024
 class Paths:
     """Where things live inside a student's sandbox.
 
-    Open Terminal's file tools do not expand ``~``, so every path written into a
-    skill is absolute. ``/home/user`` is the Open Terminal image default; in
-    multi-user mode Open Terminal rewrites ``/home/user/...`` to the requesting
-    user's home, so the same text works for every student.
+    Two spellings, because Open Terminal treats them differently:
+
+    * File tools (``read_file``, ``write_file``, …) do not expand ``~``, so
+      they get absolute paths under ``home`` (default ``/home/user``). In
+      multi-user mode the file tools rewrite ``/home/user/...`` to the
+      requesting student's home.
+    * Shell commands (``run_command``) run as the student via ``sudo -u``
+      and get no such rewrite; there ``/home/user`` is another (locked)
+      account. Shell commands therefore use ``~/...``, which bash expands to
+      the real home in every mode. See ``sh()``.
     """
 
     home: str = "/home/user"
@@ -56,6 +62,15 @@ class Paths:
 
     def projects(self) -> str:
         return self._abs("projects")
+
+    def sh(self, path: str) -> str:
+        """The shell spelling of a path produced by this class (``~/…``)."""
+        root = self.home.rstrip("/")
+        if path == root:
+            return "~"
+        if path.startswith(root + "/"):
+            return "~" + path[len(root):]
+        return path
 
 
 @dataclass
@@ -150,11 +165,13 @@ def runtime_notes(
         f"- **Skill files:** `{paths.skill_dir(name)}/`. Paths in the workflow such as "
         "`assets/…`, `references/…` or `example.html` are relative to that folder. "
         "Read them with the file tools (`read_file`) or `run_command` (`cat`, `ls`; pass `wait` so output comes back).",
+        f"- **Paths:** file tools take the absolute form (`{paths.home.rstrip('/')}/…`); in `run_command` write `~/…` "
+        "instead, because shell commands run as the student and the absolute form may point at another account.",
     ]
     if has_assets:
         lines.append(
             "- **Seed files:** copy seeds into the project folder before editing "
-            f"(`cp {paths.skill_dir(name)}/assets/template.html {paths.projects()}/<slug>/index.html`); "
+            f"(`cp {paths.sh(paths.skill_dir(name))}/assets/template.html {paths.sh(paths.projects())}/<slug>/index.html`); "
             "never edit the skill folder itself."
         )
 
@@ -168,7 +185,7 @@ def runtime_notes(
         lines.append(
             "- **Design system:** if the student named a brand/design system, read "
             f"`{paths.design_systems()}/<brand>/USAGE.md`, `DESIGN.md` and `tokens.css` "
-            f"before building (list brands with `ls {paths.design_systems()}`, or see `{paths.catalog()}`). "
+            f"before building (list brands with `ls {paths.sh(paths.design_systems())}`, or see `{paths.catalog()}`). "
             "Paste `tokens.css` into the first `<style>` block and use only its tokens. "
             "If no brand was chosen, ask once, offering 3–4 fitting options; if the student does not care, "
             f"use `{default_design_system}`. Wherever the workflow says \"the active DESIGN.md\" or "
@@ -228,7 +245,7 @@ def runtime_notes(
         )
     lines.append(
         "- **Preview:** one static server serves all projects. If `curl -sI http://localhost:8080/` fails, "
-        f"start `python3 -m http.server 8080 --directory {paths.projects()}` with `run_command` (no wait, it keeps running). "
+        f"start `python3 -m http.server 8080 --directory {paths.sh(paths.projects())}` with `run_command` (no wait, it keeps running). "
         "The student opens port 8080 from the **Ports** list in the terminal's **Browser** tab, clicks the "
         "project folder and reloads after each change. If ports are unavailable, use `display_file`."
     )
@@ -256,6 +273,7 @@ def upstream_runtime_notes(*, name: str, origin: str, paths: Paths, extra: list[
         "",
         f"- **Skill files:** `{paths.skill_dir(name)}/`. Links such as `references/…` are relative to that "
         "folder; read them with `read_file` (or `read_skill_file`).",
+        f"- **Paths:** file tools take the absolute form (`{paths.home.rstrip('/')}/…`); in `run_command` write `~/…` instead.",
         f"- **Where work goes:** the student's project folder `{paths.projects()}/<slug>/`. Write documents "
         "there with `write_file` instead of pasting long text only into chat, and name the file in your reply.",
     ]

@@ -159,7 +159,7 @@ HANDOFF_NOTE = """## Final handoff — Open WebUI + Open Terminal
 
 Write the deck into the project folder (`/home/user/projects/<slug>/`) with the file
 tools. If nothing answers on `http://localhost:8080/`, start
-`python3 -m http.server 8080 --directory /home/user/projects` and point the student to
+`python3 -m http.server 8080 --directory ~/projects` (shell paths use `~`) and point the student to
 port 8080 in the terminal Browser tab (then the project folder). Reply with a
 short summary (file path, slide count, how to navigate: arrow keys, R to
 restart, browser print = PDF). Do not paste the HTML into chat and do not emit

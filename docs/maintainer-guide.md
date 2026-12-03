@@ -66,6 +66,7 @@ is the bundle's `description` override if set, else upstream
 | Note | When |
 |---|---|
 | Skill files location | always |
+| Path spellings (file tools vs shell) | always |
 | Seed files: copy before editing | bundle has `assets/` |
 | Design system (fixed brand) | bundle has `brands` |
 | Design system (choose, else default) | `od.design_system.requires` true, or absent and mode isn't `utility`/`design-system` |
@@ -181,7 +182,8 @@ references in `glue/` (they use `od-…` names).
 `glue/od-design-studio/`, `glue/od-design-studio-de/`,
 `glue/od-design-audit/`, `glue/system-prompt.md`, `glue/AGENTS.md`. They
 are authored for `/home/user`; the build re-targets paths for another
-`home`. Follow Open WebUI's skill authoring standard (sections When to
+`home`. Paths for file tools are absolute; paths inside shell commands use
+`~/…` (see design notes §6.3; `test_shell_commands_use_tilde` enforces it). Follow Open WebUI's skill authoring standard (sections When to
 Use, Prerequisites, How to Run, Quick Reference, Procedure, Pitfalls,
 Verification; name tools in backticks; description ≤ 1,024 characters
 ending in a period).

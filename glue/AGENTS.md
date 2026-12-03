@@ -7,8 +7,10 @@ This terminal has the Open Design kit installed for design prototyping.
   and follow it. Catalog: `/home/user/od/CATALOG.md`.
 - Student work goes in `/home/user/projects/<slug>/`. Never modify
   `/home/user/od/` or `/home/user/.agents/skills/`.
-- Use absolute paths with the file tools; `~` is not expanded.
+- Paths: file tools need absolute paths (`/home/user/…`, `~` is not
+  expanded). In `run_command` use `~/…`; shell commands run as the
+  student's own account, where `/home/user` may be another account.
 - `run_command` returns immediately unless you pass `wait` (for example
   `wait: 10` for short commands). Start the preview server
-  (`python3 -m http.server 8080 --directory /home/user/projects`) without
+  (`python3 -m http.server 8080 --directory ~/projects`) without
   `wait`.

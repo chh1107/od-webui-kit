@@ -54,7 +54,7 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 | Übersicht | `/home/user/od/CATALOG.md` |
 | Hauptablauf | Skill `od-design-studio` |
 | Eigene Arbeiten | `/home/user/projects/<slug>/index.html` |
-| Vorschau | `python3 -m http.server 8080 --directory /home/user/projects` |
+| Vorschau | `python3 -m http.server 8080 --directory ~/projects` |
 
 ## Typische Fehler
 
@@ -67,5 +67,5 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 
 ## Prüfung
 
-`run_command`: `grep -c 'lang="de"' /home/user/projects/<slug>/index.html`
+`run_command`: `grep -c 'lang="de"' ~/projects/<slug>/index.html`
 liefert mindestens 1.

@@ -50,7 +50,10 @@ checkout and rebuild.
 
 > If your sandboxes do not use `/home/user` as the home directory, set
 > `home` in `curation.toml` before building. Open Terminal's file tools do
-> not expand `~`, so the skills contain absolute paths.
+> not expand `~`, so the skills contain absolute paths for them, and `~/…`
+> for shell commands. In multi-user mode students' real homes are named
+> after their user IDs (for example `/home/u7c4e659c`); the agent may
+> mention that path, and it is the same folder.
 
 ## 2. Put the kit into the student sandboxes
 

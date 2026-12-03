@@ -64,7 +64,8 @@ class RewriteTests(unittest.TestCase):
         self.assertIn("Ignore `<artifact>` instructions", md)
         self.assertIn("`data-od-id` attributes", md)
         self.assertIn("/home/user/projects/<short-slug>/", md)
-        self.assertNotIn("~/", md.split("# Dashboard")[0])
+        # File-tool paths stay absolute; `~/` only appears inside shell commands.
+        self.assertNotRegex(md.split("# Dashboard")[0], r"(?:read|work in|read_file\W+)`~/")
 
     def test_missing_craft_warns(self):
         res = run(DASHBOARD)
@@ -120,6 +121,15 @@ class RewriteTests(unittest.TestCase):
 
     def test_extra_notes_on_open_design_skill(self):
         self.assertIn("- **Extra:** x", run(DASHBOARD, extra_notes=["**Extra:** x"]).skill_md)
+
+    def test_shell_spelling(self):
+        self.assertEqual(PATHS.sh("/home/user/projects"), "~/projects")
+        self.assertEqual(PATHS.sh("/home/user"), "~")
+        self.assertEqual(PATHS.sh("/elsewhere/x"), "/elsewhere/x")
+        md = run(DASHBOARD).skill_md
+        self.assertIn("--directory ~/projects`", md)
+        self.assertIn("`ls ~/od/design-systems`", md)
+        self.assertIn("in `run_command` write `~/…`", md)
 
     def test_custom_home(self):
         md = rewrite.rewrite(DASHBOARD, bundle_id="dashboard", paths=rewrite.Paths(home="/srv/u")).skill_md

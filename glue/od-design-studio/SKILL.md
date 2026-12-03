@@ -31,7 +31,11 @@ deployment to the public internet.
   design kit is not installed in their terminal and stop.
 - Use native tool calling. The tools are `run_command`, `read_file`,
   `write_file`, `replace_file_content`, `list_files` and `display_file`.
-  Paths must be absolute (`/home/user/…`); the file tools do not expand `~`.
+- **Two path spellings.** File tools need absolute paths (`/home/user/…`);
+  they do not expand `~`, and they map `/home/user` to the student's real
+  home. Shell commands in `run_command` must use `~/…` instead: they run
+  as the student's own account, where `/home/user` can be a different,
+  locked account. Both spellings name the same files.
   `run_command` returns at once unless you pass `wait` (seconds); use
   `wait: 10` for short commands, or read the output later with
   `get_process_status`.
@@ -51,7 +55,7 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 | Craft rules | `/home/user/od/craft/*.md` (`anti-ai-slop`, `typography`, `color`, `laws-of-ux`, …) |
 | Deck scaffold | `/home/user/od/frameworks/deck-skeleton.html` + `deck-framework.md` |
 | Student work | `/home/user/projects/<slug>/index.html` |
-| Preview server | `python3 -m http.server 8080 --directory /home/user/projects` → Browser tab → Ports → 8080 |
+| Preview server | `python3 -m http.server 8080 --directory ~/projects` → Browser tab → Ports → 8080 |
 
 ## Procedure
 
@@ -109,7 +113,7 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
    ("Example: 1,200 users").
 7. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
    nothing answers, start
-   `python3 -m http.server 8080 --directory /home/user/projects` without
+   `python3 -m http.server 8080 --directory ~/projects` without
    `wait` (it keeps running). Tell the student: open the terminal's
    **Browser** tab → **Ports** → **8080** → `<slug>/`. Mention
    `display_file` as a fallback.
@@ -147,8 +151,10 @@ with fixes) or `od-critique` (5-dimension review report) as a next step.
 
 ## Pitfalls
 
-- **Wrong paths.** `~` is not expanded by the file tools; always write
-  `/home/user/…`. Never write inside `/home/user/.agents/skills/` or
+- **Wrong paths.** File tools: `/home/user/…` (no `~`). Shell commands:
+  `~/…` (not `/home/user/…`, which can be another account). If a shell
+  command reports a missing kit or permission denied under `/home/user`,
+  you used the wrong spelling. Never write inside `/home/user/.agents/skills/` or
   `/home/user/od/`; those are shared, read-only templates.
 - **Open Design leftovers.** Template skills sometimes mention
   `<artifact>` blocks, `<question-form>`, `data-od-id` comment mode, `od`
@@ -168,7 +174,7 @@ with fixes) or `od-critique` (5-dimension review report) as a next step.
 
 ## Verification
 
-`run_command`: `test -f /home/user/od/CATALOG.md && ls /home/user/.agents/skills | grep -c '^od-'`
+`run_command`: `test -f ~/od/CATALOG.md && ls ~/.agents/skills | grep -c '^od-'`
 should print a number greater than 30. After a build,
 `curl -s http://localhost:8080/<slug>/ | head -c 200` should return the
 start of your HTML document.

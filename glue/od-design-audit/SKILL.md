@@ -54,7 +54,7 @@ once per chat), read the prototype, audit, report, then fix only if asked.
 ## Procedure
 
 1. **Locate the work.** Ask which project if it isn't clear
-   (`ls /home/user/projects`). Read `index.html` (and linked CSS/JS in the
+   (`run_command`: `ls ~/projects`). Read `index.html` (and linked CSS/JS in the
    folder) with `read_file`. If a `brief.md`, `brand-spec.md` or chosen
    design system exists, read it: findings are judged against the brand's
    tokens (`/home/user/od/design-systems/<brand>/DESIGN.md`), not against
@@ -117,5 +117,5 @@ once per chat), read the prototype, audit, report, then fix only if asked.
 
 ## Verification
 
-`run_command`: `test -s /home/user/projects/<slug>/design-audit.md && grep -c 'Design Score' /home/user/projects/<slug>/design-audit.md`
+`run_command`: `test -s ~/projects/<slug>/design-audit.md && grep -c 'Design Score' ~/projects/<slug>/design-audit.md`
 prints at least 1.
