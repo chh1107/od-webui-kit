@@ -77,8 +77,9 @@ picker UI, automatic artifact linting, and media generation.
 ## 5. Curation decisions
 
 The default `curation.toml` ships 40 Open Design bundles, 19 design
-systems, 18 open fonts, all craft rules, 4 third-party skills and 5
-hand-written skills (studio EN/DE, ideation, test plan, design audit).
+systems, 18 open fonts, all craft rules, 4 third-party skills and 6
+hand-written skills (studio EN/DE, ideation, persona lab, test plan,
+design audit).
 
 **Included:** what business students prototype: landing, pricing, waitlist,
 FAQ, blog and docs pages; dashboards; mobile screens and flows; four
@@ -288,7 +289,7 @@ Google Fonts links in their own `example.html` previews or seed templates
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 59 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 66 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
@@ -392,6 +393,34 @@ brief) and none for testing with real users.
   variables) and naming the skill to load, so they work on any model. The
   teacher guide adds starter chips on the model. The student guide has a
   phase table and a worked example (in English and German).
+- **Synthetic interviews as a sample, not an oracle.** The course
+  teaches situation personas and AI-simulated interviews, and counts
+  synthetic results as evidence when they are labelled and drawn as a
+  sample from separate simulations. `od-persona-lab` therefore:
+  - uses a **separate Persona model** (its own system prompt, temperature
+    about 1.0, Memory off, same terminal), one run per chat, so runs don't
+    see each other;
+  - hands over through **files**: the Design Studio writes `study.json`,
+    persona **cards** (what the persona knows, no hypotheses) and one
+    **slot** per run; the Persona model reads only its slot and card and
+    writes `runs/<persona>-rNN.md` with a transcript and a coded answer
+    block;
+  - plans runs with `~/od/tools/persona_lab.py`: concept order is rotated
+    across runs (no first-position bias) and situational variation is
+    cycled so each value appears about equally often;
+  - counts with code, not the model: `stats` computes distributions,
+    means and per-persona splits, and warns about missing runs, unmarked
+    runs, invalid answers, near-identical transcripts (same chat?) and a
+    single-model sample;
+  - labels everything synthetic and keeps it out of real-participant
+    findings (`od-test-plan`) and pitch counts. Default sample 2 personas
+    × 3 runs; robustness via a second base model is documented, not built
+    into the plan;
+  - drops a "test pilot" mode (personas clicking through prototypes) at
+    the teacher's request.
+  - Situation personas tag each trait as evidence or assumption, and
+    include a rejecter, to counter the agreeable, averaged answers
+    language models tend to give.
 - **No course state in the build.** A "current phase" setting was
   considered and left out: the studio infers the phase from the student's
   files, and the teacher steers the class, not the kit.

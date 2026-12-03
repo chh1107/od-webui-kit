@@ -57,7 +57,7 @@ German).
 
 ## What's included (default curation)
 
-- **49 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
+- **50 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
   dashboards, mobile screens and flows, four wireframe styles, marketing
   (email, social carousel, e-guide), business documents (PRD, OKRs, finance
   report, DCF, meeting notes, onboarding plan, invoice, data report), six
@@ -68,7 +68,9 @@ German).
 - **Hand-written process skills:** `od-ideation` (HMW check, structured
   ideation methods, concept selection; uses the methods catalog and
   insight tools from smixs/creative-director-skill, CC BY 4.0),
-  `od-test-plan` (user tests with real people), and `od-design-audit`
+  `od-test-plan` (user tests with real people), `od-persona-lab`
+  (situation personas and synthetic interview studies run in a separate
+  **Persona** model, with a statistics helper), and `od-design-audit`
   (checklist, scoring and hard rules from gstack's `design-review`, MIT).
 - **19 design systems**: neutral starters, well-known brands (Stripe,
   Notion, Airbnb, Apple, Duolingo, …) and `kami`.
@@ -118,10 +120,12 @@ dist/
 │       ├── frameworks/deck-skeleton.html, deck-framework.md
 │       ├── references/gstack/    audit checklist, scoring, hard rules (for od-design-audit)
 │       ├── licenses/             third-party licence texts
+│       ├── tools/persona_lab.py  plans, tracks and counts synthetic interview runs
 │       └── companions/html-ppt/  shared runtime for the html-ppt decks
 ├── openwebui/
 │   ├── od-skills.zip             Workspace → Skills → Import (optional)
 │   ├── prompts.json              Workspace → Prompts → Import JSON (slash commands)
+│   ├── persona-system-prompt.md  system prompt for the Persona model
 │   └── system-prompt.md
 └── build-manifest.json           source commit, contents, warnings
 ```

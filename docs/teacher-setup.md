@@ -43,6 +43,7 @@ Output:
 | `dist/terminal/` | goes into each student sandbox (`.agents/skills/` + `od/`) |
 | `dist/openwebui/od-skills.zip` | import into Workspace → Skills (option C) |
 | `dist/openwebui/system-prompt.md` | optional model system prompt |
+| `dist/openwebui/persona-system-prompt.md` | system prompt for the Persona model (step 3c) |
 | `dist/openwebui/prompts.json` | slash commands with input forms, one per studio phase (step 3b) |
 | `dist/build-manifest.json` | what was packaged, from which Open Design commit, warnings |
 
@@ -160,7 +161,7 @@ Optional admin settings (Settings → General):
 
 Workspace → Prompts → **Import JSON** → `dist/openwebui/prompts.json`
 (needs the *Import Prompts* permission; admins always have it). This adds
-ten commands, each opening a small form:
+fifteen commands, each opening a small form:
 
 | Command | Phase | Form fields |
 |---|---|---|
@@ -168,6 +169,11 @@ ten commands, each opening a small form:
 | `/od-hmw-check` | Frame | company, product, customer, job, HMW, project folder |
 | `/od-ideate` | Ideate | project, method, team size, number of ideas |
 | `/od-select` | Select | project |
+| `/od-personas` | Frame | project, evidence |
+| `/od-persona-study` | Select (or Frame) | project, mode, personas, runs per persona |
+| `/od-persona-run` | Select (in the **Persona** model) | run code |
+| `/od-persona-status` | Select | project, study |
+| `/od-persona-debrief` | Select | project, study |
 | `/od-sharpen` | Sharpen | project, concept |
 | `/od-prototype` | Sketch, Prototype | project, fidelity, format, style |
 | `/od-audit` | Test | project, file |
@@ -180,6 +186,35 @@ class group (⋯ → Access), or make them public. Re-importing skips commands
 that already exist; to update, delete the old ones first or edit them in
 place. The commands name the skill they need, so they also work on a model
 without the system prompt.
+
+## 3c. Create the Persona model (for synthetic interviews)
+
+Students simulate interviews with situation personas in a **separate
+model**, one interview run per chat, so the runs are independent draws
+that can be counted. Workspace → Models → **New model**:
+
+- **Name:** Persona. **Base model:** the same family as Design Studio (a
+  strong instruction-following model).
+- **System prompt:** the text from `dist/openwebui/persona-system-prompt.md`
+  (below the line).
+- **Advanced Params:** temperature about **1.0**, so runs vary like
+  different people would.
+- **Memory:** **off**. Otherwise one run's answers could leak into the
+  next.
+- **Terminal:** on, with the **same Default machine** as Design Studio.
+  The hand-over between the two models is through the student's project
+  files.
+- **Skills:** none attached. Builtin Tools on (it needs the file tools).
+- **Prompts (starter chips):** "Run code: " (students paste their code).
+- **Access:** the class group. Pin it in the sidebar (Settings → Models →
+  ⋯ → Set as Pinned Model) so students can open new Persona chats quickly.
+
+**Robustness across models (optional).** All runs from one base model
+share its biases. For an important decision, clone the Persona model onto
+a different base model ("Persona B"), plan a second study with the same
+personas and questions, run its slots in Persona B, and compare the two
+`synthesis.md` files. The analysis lists the model of every run and warns
+when all runs come from one model.
 
 ## 4. Smoke test (5 minutes)
 
@@ -202,6 +237,12 @@ As a student account, in a new chat with the Design Studio model:
 7. `/od-hmw-check` with a test company and HMW: `brief.md` is written, with
    broad / medium / narrow HMW versions. Then `/od-ideate` should ask for
    *your* ideas before adding its own.
+8. Persona check: `/od-personas` for the test project, then
+   `/od-persona-study` (concept reaction, 2 personas, 1 run each). Copy a
+   run code, open a new chat with the **Persona** model, `/od-persona-run`
+   + code: it should show a `[Setup]` line, interview in role and save
+   `runs/<persona>-r01.md`. Back in Design Studio, `/od-persona-status`
+   shows 1 of 1 done for that persona.
 
 If step 1 fails, check that `/home/user/od/CATALOG.md` exists inside the
 terminal (`ls -la ~/od ~/.agents/skills | head`).
@@ -229,6 +270,26 @@ hand-ins.
 in the default flow) start with `/od-hmw-check`; it writes `brief.md`
 from the form, so later phases have the context. The studio detects the
 phase from the files in the project folder and suggests the next step.
+
+**Synthetic interviews (persona studies).** Students build situation
+personas in Design Studio (`/od-personas`), plan a study
+(`/od-persona-study`, default 2 personas × 3 runs), then run each slot in
+a new Persona chat (`/od-persona-run` + run code) and analyse in Design
+Studio (`/od-persona-debrief`). The numbers come from
+`~/od/tools/persona_lab.py`, not from the model. Synthetic results count
+as evidence in the course when:
+
+- they are labelled **synthetic** (the analysis starts with a
+  SYNTHETIC box, quotes carry `[synthetic, <run code>]`);
+- they come from **separate runs** (one Persona chat per run; the tool
+  warns about near-identical runs);
+- they are reported with the **sample line** (runs per persona, model)
+  and as counts, not percentages;
+- they stay **separate from real participants** in every document.
+
+Good hand-ins: `personas/personas.md` (with evidence/assumption tags),
+the study's `study.md`, `synthesis.md` and `stats.html`. Practice runs
+(`explore-practice`) are for interview training and are not counted.
 
 **AI use rules that work well with the files:**
 

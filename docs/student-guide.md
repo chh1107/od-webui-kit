@@ -20,7 +20,7 @@ leaves a file in your project folder, and the next step builds on it.
 |---|---|---|---|---|
 | 1 | **Frame the challenge** | Company → product or service → the customer's job to be done → a How-Might-We (HMW) question. The studio checks your job statement and HMW and offers broader and narrower versions; you choose. | `/od-hmw-check` | `brief.md` |
 | 2 | **Ideate** | Generate 15–30 ideas with 2–3 structured methods (Crazy 8s, SCAMPER, reverse brainstorming, analogies, …). You give ideas first, the studio adds more. No judging yet. | `/od-ideate` | `ideas.md` |
-| 3 | **Select a concept** | Cluster the ideas, vote, rate the shortlist on desirability, feasibility and viability, check the riskiest assumptions, pick 1–2 concepts. | `/od-select` | `concepts.md` |
+| 3 | **Select a concept** | Cluster the ideas, vote, rate the shortlist on desirability, feasibility and viability, check the riskiest assumptions, pick 1–2 concepts. Optionally let your personas react to the shortlist first (see *Synthetic interviews* below). | `/od-select` | `concepts.md` |
 | 4 | **Sharpen the concept** | Turn the concept into a build brief: value proposition, headline, scope. | `/od-sharpen` | `concept-brief.md` |
 | 5 | **Sketch** | Low-fidelity wireframes and user flows. | `/od-prototype` (wireframe) | `wireframe.html` |
 | 6 | **Prototype** | A clickable prototype in a brand style, including empty, loading and error states. | `/od-prototype` | `index.html` |
@@ -54,6 +54,41 @@ You can start at any phase, and you can always ask **"What's next?"**.
    then paste your notes into `/od-findings`.
 7. `/od-pitch` → a 5-minute deck for the company's management.
 
+## Synthetic interviews with situation personas
+
+Situation personas describe a person **in a situation** (what just
+happened, what they need to get done, what stands in the way), not by age
+or income. The studio can build them with you and let them "answer"
+interviews. Because one simulated answer means little, you run the same
+interview **several times, each in its own chat**, and the studio counts
+the answers.
+
+1. **Design Studio:** `/od-personas` → `personas/personas.md`. Every trait
+   is marked *evidence* (with a source) or *assumption*. Correct what
+   feels wrong.
+2. **Design Studio:** `/od-persona-study` → choose the mode (*concept
+   reaction*: personas react to your concepts; *explore-sample*: the same
+   exploratory questions every time; *explore-practice*: you practise
+   asking questions yourself). You get a list of **run codes**, by
+   default 2 personas × 3 runs = 6.
+3. **Persona model, one new chat per run code:** pick **Persona** in the
+   sidebar, type `/od-persona-run`, paste one code. The persona answers;
+   you can type "next", "step out" (to ask the moderator something) or
+   "end interview". The run is saved as a file. Then open a new chat for
+   the next code.
+4. **Design Studio:** `/od-persona-status` shows which codes are still
+   missing. When all are done, `/od-persona-debrief` counts the answers
+   and writes `synthesis.md` and a chart (`stats.html`).
+
+Rules when you use the results:
+
+- Always say **synthetic**, with the sample: "4 of 6 synthetic runs (2
+  personas × 3, Persona model) chose concept B".
+- Quote personas only with the label `[synthetic]`.
+- Keep synthetic results separate from what real people told you.
+- A synthetic study shows tendencies and questions worth checking with
+  real people; it is not proof.
+
 ## What else you can make
 
 | You want… | Say something like… |
@@ -77,7 +112,8 @@ and styles in `~/od/CATALOG.md`.
 - No AI image generation: visuals are built in code, with placeholders, or
   from images you upload.
 - No real users: it prepares your test and analyses your notes, but you
-  run the sessions.
+  run the sessions. Persona interviews are simulations and always marked
+  as synthetic.
 - No invented facts: numbers without a source are marked as examples.
 
 ## Styles (design systems)
@@ -152,7 +188,7 @@ eine Datei in deinem Projektordner ab, auf der der nächste aufbaut.
 |---|---|---|---|---|
 | 1 | **Aufgabe schärfen** | Unternehmen → Produkt oder Service → Job to be done der Kundschaft → How-Might-We-Frage (HMW). Das Studio prüft Job und HMW und bietet weitere und engere Fassungen an; du entscheidest. | `/od-hmw-check` | `brief.md` |
 | 2 | **Ideen finden** | 15–30 Ideen mit 2–3 strukturierten Methoden (Crazy 8s, SCAMPER, Umkehr-Brainstorming, Analogien, …). Du lieferst zuerst Ideen, das Studio ergänzt. Noch nicht bewerten. | `/od-ideate` | `ideas.md` |
-| 3 | **Konzept auswählen** | Ideen clustern, abstimmen, die Auswahl nach Erwünschtheit, Machbarkeit und Wirtschaftlichkeit bewerten, riskanteste Annahmen prüfen, 1–2 Konzepte wählen. | `/od-select` | `concepts.md` |
+| 3 | **Konzept auswählen** | Ideen clustern, abstimmen, die Auswahl nach Erwünschtheit, Machbarkeit und Wirtschaftlichkeit bewerten, riskanteste Annahmen prüfen, 1–2 Konzepte wählen. Optional vorher deine Personas auf die Auswahl reagieren lassen (siehe *Synthetische Interviews*). | `/od-select` | `concepts.md` |
 | 4 | **Konzept ausarbeiten** | Das Konzept wird zum Bau-Briefing: Nutzenversprechen, Headline, Umfang. | `/od-sharpen` | `concept-brief.md` |
 | 5 | **Skizzieren** | Wireframes und Nutzerflüsse mit geringer Detailtiefe. | `/od-prototype` (Wireframe) | `wireframe.html` |
 | 6 | **Prototyp** | Ein klickbarer Prototyp im Markenstil, inklusive Leer-, Lade- und Fehlerzuständen. | `/od-prototype` | `index.html` |
@@ -186,6 +222,43 @@ Du kannst in jeder Phase einsteigen und jederzeit fragen: **„Wie geht es weite
    Pendelnden und gibst deine Notizen in `/od-findings` ein.
 7. `/od-pitch` → ein 5-Minuten-Deck für die Geschäftsführung.
 
+## Synthetische Interviews mit Situations-Personas
+
+Situations-Personas beschreiben eine Person **in einer Situation** (was
+gerade passiert ist, was sie erledigen muss, was im Weg steht), nicht über
+Alter oder Einkommen. Das Studio erstellt sie mit dir und lässt sie
+Interviews „beantworten“. Weil eine einzelne simulierte Antwort wenig
+aussagt, führst du dasselbe Interview **mehrmals in jeweils eigenen Chats**
+durch, und das Studio zählt die Antworten.
+
+1. **Design Studio:** `/od-personas` → `personas/personas.md`. Jede
+   Eigenschaft ist als *Beleg* (mit Quelle) oder *Annahme* markiert.
+   Korrigiere, was nicht passt.
+2. **Design Studio:** `/od-persona-study` → Modus wählen (*concept
+   reaction*: Personas reagieren auf deine Konzepte; *explore-sample*:
+   jedes Mal dieselben explorativen Fragen; *explore-practice*: du übst
+   selbst das Fragen). Du bekommst eine Liste von **Run-Codes**,
+   standardmäßig 2 Personas × 3 Durchläufe = 6.
+3. **Persona-Modell, pro Run-Code ein neuer Chat:** in der Seitenleiste
+   **Persona** wählen, `/od-persona-run` tippen, einen Code einfügen. Die
+   Persona antwortet; du kannst „next“, „step out“ (Frage an die
+   Moderation) oder „end interview“ schreiben. Der Durchlauf wird als
+   Datei gespeichert. Für den nächsten Code einen neuen Chat öffnen.
+4. **Design Studio:** `/od-persona-status` zeigt, welche Codes noch
+   fehlen. Sind alle fertig, zählt `/od-persona-debrief` die Antworten und
+   schreibt `synthesis.md` und eine Grafik (`stats.html`).
+
+Regeln für die Verwendung der Ergebnisse:
+
+- Immer **synthetisch** dazuschreiben, mit Stichprobe: „4 von 6
+  synthetischen Durchläufen (2 Personas × 3, Persona-Modell) wählten
+  Konzept B“.
+- Personas nur mit der Kennzeichnung `[synthetisch]` zitieren.
+- Synthetische Ergebnisse getrennt von dem halten, was echte Menschen dir
+  gesagt haben.
+- Eine synthetische Studie zeigt Tendenzen und Fragen, die du mit echten
+  Menschen prüfen solltest; sie ist kein Beweis.
+
 ## Was du außerdem bauen kannst
 
 | Du willst … | Sag zum Beispiel … |
@@ -209,7 +282,8 @@ Stile in `~/od/CATALOG.md`.
 - Keine KI-Bildgenerierung: Visuals entstehen im Code, mit Platzhaltern
   oder aus Bildern, die du hochlädst.
 - Keine echten Testpersonen: das Studio bereitet deinen Test vor und wertet
-  deine Notizen aus, die Sitzungen führst du selbst.
+  deine Notizen aus, die Sitzungen führst du selbst. Persona-Interviews
+  sind Simulationen und immer als synthetisch gekennzeichnet.
 - Keine erfundenen Fakten: Zahlen ohne Quelle werden als Beispiel markiert.
 
 ## Stile (Designsysteme)

@@ -196,6 +196,20 @@ aside and run `diff -r old-dist/terminal dist/terminal`).
   student and teacher guides.
 - The "cannot do" list is `STUDIO_LIMITS` in `odkit/package.py`.
 
+### Persona lab
+
+- `glue/od-persona-lab/` (Design Studio side), `glue/persona-system-prompt.md`
+  (Persona model, shipped as `dist/openwebui/persona-system-prompt.md`) and
+  `glue/tools/persona_lab.py` (shipped to `od/tools/`) belong together:
+  the slot path (`personas/studies/<study>/slots/<persona>-rNN.md`), the
+  run file layout and the answer block (`run`, `synthetic`, `mode`,
+  `model_label`, `answers`) are shared contracts. `tests/test_persona_lab.py`
+  covers planning, rotation, variation, stats, warnings and the prompt's
+  paths.
+- The study format is documented in the docstring of `persona_lab.py`.
+- `glue/tools/` is copied to `od/tools/` verbatim (Python files are made
+  executable); the tool uses only the standard library.
+
 ### Slash commands
 
 `glue/prompts.toml` → `dist/openwebui/prompts.json`. Each `[[prompt]]` has
