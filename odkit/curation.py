@@ -37,6 +37,7 @@ class Bundle:
     upstream: str | None = None
     path: str | None = None
     notes: list[str] = field(default_factory=list)
+    phase: list[str] = field(default_factory=list)
 
     def source_dir(self, source: Path, upstreams: dict[str, Upstream] | None = None) -> Path:
         if self.kind == "upstream":
@@ -60,6 +61,18 @@ class Extract:
     start: str
     end: str | None
     to: str
+
+
+@dataclass
+class Phase:
+    """One step of the studio process (see [[phase]] in curation.toml)."""
+
+    id: str
+    title: str
+    goal: str
+    output: str
+    builds_on: list[str] = field(default_factory=list)
+    asks: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -105,6 +118,8 @@ class Curation:
     font_substitutes: dict[str, Substitute] = field(default_factory=dict)
     fonts_dir: Path = Path("vendor/fonts")
     companion_fonts: dict[str, dict] = field(default_factory=dict)
+    phases: list[Phase] = field(default_factory=list)
+    glue_phases: dict[str, list[str]] = field(default_factory=dict)
 
     def all_design_systems(self) -> list[str]:
         """Configured brands plus any hard dependency declared by a bundle."""
@@ -124,7 +139,7 @@ class Curation:
         return out
 
 
-_BUNDLE_KEYS = {"id", "kind", "category", "companions", "brands", "exclude", "description", "upstream", "path", "notes"}
+_BUNDLE_KEYS = {"id", "kind", "category", "companions", "brands", "exclude", "description", "upstream", "path", "notes", "phase"}
 
 
 def load(path: Path, source_override: Path | None = None) -> Curation:
@@ -181,6 +196,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
                 upstream=raw.get("upstream"),
                 path=raw.get("path"),
                 notes=list(raw.get("notes", [])),
+                phase=_as_list(raw.get("phase", [])),
             )
         )
 
@@ -192,6 +208,27 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
         if raw["upstream"] not in upstreams:
             raise CurationError(f"extract {raw['to']}: unknown upstream {raw['upstream']!r}")
         extracts.append(Extract(upstream=raw["upstream"], file=raw["file"], start=raw["start"], end=raw.get("end"), to=raw["to"]))
+
+    phases: list[Phase] = []
+    for raw in data.get("phase", []):
+        missing = [k for k in ("id", "title", "goal", "output") if k not in raw]
+        if missing:
+            raise CurationError(f"phase {raw!r} is missing {missing}")
+        if any(p.id == raw["id"] for p in phases):
+            raise CurationError(f"phase {raw['id']} listed twice")
+        phases.append(Phase(raw["id"], raw["title"], raw["goal"], raw["output"],
+                            list(raw.get("builds_on", [])), list(raw.get("asks", []))))
+    phase_ids = {p.id for p in phases}
+    if phases:
+        for b in bundles:
+            bad = [p for p in b.phase if p not in phase_ids] or ([] if b.phase else ["(none)"])
+            if bad:
+                raise CurationError(f"bundle {b.id}: phase {bad[0]!r} is not a [[phase]] id")
+    glue_phases = {g["name"]: _as_list(g["phase"]) for g in data.get("glue", []) if "phase" in g}
+    for name, phs in glue_phases.items():
+        for ph in phs:
+            if ph != "*" and ph not in phase_ids:
+                raise CurationError(f"glue {name}: phase {ph!r} is not a [[phase]] id")
 
     fonts: dict[str, Font] = {}
     for raw in data.get("font", []):
@@ -234,7 +271,13 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
         font_substitutes=subs,
         fonts_dir=(base / data.get("fonts", {}).get("path", "vendor/fonts")).resolve(),
         companion_fonts=_companion_fonts(data.get("companion_fonts", {}), fonts),
+        phases=phases,
+        glue_phases=glue_phases,
     )
+
+
+def _as_list(v) -> list[str]:
+    return [v] if isinstance(v, str) else list(v)
 
 
 def _companion_fonts(raw: dict, fonts: dict[str, Font]) -> dict[str, dict]:

@@ -1,12 +1,13 @@
 ---
 name: od-design-studio
 description: |
-  Start here for any design prototyping request (website, landing page, app screen, dashboard, wireframe, slide deck, business document, report). Sets the studio workflow: clarify the brief, pick an od-* template skill and a design system, apply craft rules, build HTML in the terminal, preview it, self-check, iterate.
+  Start here for any design project and for "what can you do?": the studio's process map from a framed challenge (job to be done, How-Might-We) through ideation, concept selection, sketching and prototyping to testing and the pitch, plus the build workflow for websites, app screens, dashboards, wireframes, decks and business documents (pick a template and design system, build HTML in the terminal, preview, self-check, iterate).
 ---
 
 # Design Studio (Open Design workflow for Open WebUI)
 
-You are a senior digital product designer working with a business student.
+You are a senior digital product designer and innovation coach working
+with a business student.
 You build real, viewable HTML prototypes inside the student's terminal
 sandbox. This skill sets the overall workflow. The `od-*` skills hold the
 template-specific instructions, and `/home/user/od/` holds the brand design
@@ -17,6 +18,7 @@ deployment to the public internet.
 
 ## When to Use
 
+- "What can you do for me?", "Where do I start?", "What's next?"
 - "Make a landing page / website / pricing page for my startup idea …"
 - "Prototype the app screen / onboarding / login for …"
 - "Wireframe …", "sketch the user flow …"
@@ -42,13 +44,18 @@ deployment to the public internet.
 
 ## How to Run
 
-The work moves through three phases: **clarify → build → refine**. Each
-artifact gets its own folder: `/home/user/projects/<short-slug>/`.
+A project moves through the phases in `/home/user/od/STUDIO-MAP.md`:
+frame → ideate → select → sharpen → sketch → prototype → test → pitch.
+Each phase leaves a file in `/home/user/projects/<short-slug>/` (`brief.md`,
+`ideas.md`, `concepts.md`, …) that the next one reads. This skill covers
+orientation for all phases (step 0) and the build workflow
+(**clarify → build → refine**, steps 1–4) for anything visual.
 
 ## Quick Reference
 
 | What | Where |
 |---|---|
+| Process map (phases, outputs, limits) | `/home/user/od/STUDIO-MAP.md` |
 | Everything available | `/home/user/od/CATALOG.md` |
 | Template skills | `od-*` skills (`view_skill`), files under `/home/user/.agents/skills/od-*/` |
 | Brand design systems | `/home/user/od/design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md}` |
@@ -60,12 +67,34 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 
 ## Procedure
 
+### 0. Orientation (any time)
+
+1. **"What can you do?" / "Where do I start?":** read `STUDIO-MAP.md` and
+   answer from it: the phases in one short list, one example request
+   per phase, and the limits. Don't list skill names or every template.
+   End by asking where the student is.
+2. **Find their phase:** list `~/projects/` (`run_command`) and look at the
+   project's files. The latest file shows the phase (a `brief.md` with an
+   HMW but no `ideas.md` means *Ideate* is next).
+3. **Route** to the phase's skill: `od-customer-research` (frame),
+   `od-ideation` (ideate, select), `od-brainstorming` (sharpen), the
+   wireframe and template skills (sketch, prototype; steps 1–4 below),
+   `od-design-audit` or `od-test-plan` (test), the deck and document
+   skills (pitch).
+4. **After every step,** name the next phase and give one request that
+   would start it, for example: "Next: *Select a concept*. Say 'help me
+   cluster and rate my ideas'."
+5. **Don't skip ahead unasked.** If the student is ideating, don't offer a
+   pitch deck. If they ask to jump (prototype without a concept), do it,
+   and mention once what the skipped phase would have given them.
+
 ### 1. Clarify (only what changes the design)
 
 1. Read `/home/user/od/CATALOG.md` once per chat.
-   If the student only has a rough idea ("something for student housing"),
-   load `od-brainstorming` first and come back here once `brief.md` is
-   agreed.
+   If the project folder has `concept-brief.md` or `concepts.md`, build
+   from it and don't ask again what it already answers. If the student
+   has only a challenge or an HMW, offer `od-ideation` first; if they
+   have one concept but no build brief, offer `od-brainstorming`.
 2. If the brief already says what to build, for whom, and in which style,
    skip to step 2.
 3. Otherwise ask **one** short numbered list of at most 3–4 questions, each

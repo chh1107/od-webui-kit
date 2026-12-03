@@ -14,6 +14,7 @@
 #   brands      design systems this bundle hard-depends on (added automatically)
 #   exclude     glob patterns (relative to the bundle) to leave out
 #   notes       extra runtime-note bullets added to the generated skill
+#   phase       process phase id from [[phase]], or a list of ids (required)
 #   description replaces the upstream description (Open WebUI uses it to decide
 #               when to load the skill; some upstream ones describe a demo topic)
 
@@ -49,6 +50,12 @@ commit = "68882ca594fc09dccb6385118df4b06ded66a26e"
 name = "superpowers"
 repo = "https://github.com/obra/superpowers"
 commit = "22f0b463e7a5e579904dd6211a520321035526f7"
+
+[[upstream]]
+name = "creative-director"
+repo = "https://github.com/smixs/creative-director-skill"
+commit = "ac06eb255371da35d1db0a146dbfcca8c8857543"
+# CC BY 4.0: credit "Serge Shima" with a link to the source (NOTICE has it).
 
 [[upstream]]
 name = "gstack"
@@ -92,11 +99,55 @@ start = "**Motion table**, gstack's one source of motion rules and numbers (`[id
 end = "A full audit grades category 7 against this table. A `motion` run reviews the branch's motion code (rule 4 binds the audit only) and changes nothing:"
 to = "od/references/gstack/motion-table.md"
 
+# Ideation material from creative-director (CC BY 4.0, attribution required).
+# Whole files, so `start` is the title line and there is no `end`.
+[[extract]]
+upstream = "creative-director"
+file = "creative-director/references/methods-catalog.md"
+start = "# Creative Ideation Methods Catalog"
+to = "od/references/creative-director/methods-catalog.md"
+
+[[extract]]
+upstream = "creative-director"
+file = "creative-director/references/method-selection-matrix.md"
+start = "# Method Selection Matrix"
+to = "od/references/creative-director/method-selection-matrix.md"
+
+[[extract]]
+upstream = "creative-director"
+file = "creative-director/references/insight-mining.md"
+start = "# Insight Mining: The Foundation of a Strong Idea"
+to = "od/references/creative-director/insight-mining.md"
+
 # Hand-written skills in glue/. Default category is "Start here"; `requires`
 # lists build-output paths the skill needs (it is skipped when they're absent).
 [[glue]]
+name = "od-design-studio"
+phase = "*"
+
+[[glue]]
+name = "od-design-studio-de"
+phase = "*"
+
+[[glue]]
+name = "od-ideation"
+category = "Ideation"
+phase = ["ideate", "select"]
+requires = [
+  "od/references/creative-director/methods-catalog.md",
+  "od/references/creative-director/method-selection-matrix.md",
+  "od/references/creative-director/insight-mining.md",
+]
+
+[[glue]]
+name = "od-test-plan"
+category = "Research & review"
+phase = "test"
+
+[[glue]]
 name = "od-design-audit"
 category = "Research & review"
+phase = "test"
 requires = [
   "od/references/gstack/design-audit-checklist.md",
   "od/references/gstack/design-hard-rules.md",
@@ -109,6 +160,76 @@ requires = [
 # Brand used when a student does not pick one.
 design_system = "default"
 
+# ------------------------------------------------------------------- phases
+# The studio's process map. Every bundle and glue skill names one `phase`;
+# the build writes od/STUDIO-MAP.md (what the agent answers when asked
+# "what can you do?") and groups CATALOG.md by phase. Order = list order.
+#   id, title, goal (one line), output (the file this phase leaves behind),
+#   builds_on (earlier outputs it reads), asks (example student requests)
+[[phase]]
+id = "frame"
+title = "Frame the challenge"
+goal = "Company → product or service → the customer's job to be done → a How-Might-We question."
+output = "brief.md"
+builds_on = []
+asks = ["Check my HMW question", "Help me describe the job my product does for the customer", "What do customers really say about this product?"]
+
+[[phase]]
+id = "ideate"
+title = "Ideate"
+goal = "Generate many ideas for the HMW with structured methods, before judging any of them."
+output = "ideas.md"
+builds_on = ["brief.md"]
+asks = ["Let's brainstorm ideas for my HMW", "Run a Crazy 8s round with me", "Give me ideas nobody else in the class will have"]
+
+[[phase]]
+id = "select"
+title = "Select a concept"
+goal = "Cluster and compare ideas, pick one or two concepts and describe them on one page."
+output = "concepts.md"
+builds_on = ["ideas.md"]
+asks = ["Help me cluster and rate my ideas", "Compare my top 3 ideas on desirability, feasibility and viability"]
+
+[[phase]]
+id = "sharpen"
+title = "Sharpen the concept"
+goal = "Turn the chosen concept into a build brief: value proposition, key messages, scope."
+output = "concept-brief.md"
+builds_on = ["concepts.md"]
+asks = ["Turn my concept into a clear brief", "Write the value proposition and headline", "Which psychology principles support my concept?"]
+
+[[phase]]
+id = "sketch"
+title = "Sketch"
+goal = "Low-fidelity screens and user flows to check structure before visual design."
+output = "wireframe.html"
+builds_on = ["concept-brief.md"]
+asks = ["Sketch the main screens as a wireframe", "Draw the mobile user flow"]
+
+[[phase]]
+id = "prototype"
+title = "Prototype"
+goal = "A clickable, branded prototype of the concept, including empty, loading and error states."
+output = "index.html"
+builds_on = ["concept-brief.md", "wireframe.html"]
+asks = ["Build a clickable prototype in Duolingo style", "Make the landing page for my concept", "Cover the edge states too"]
+
+[[phase]]
+id = "test"
+title = "Test and improve"
+goal = "Expert review of the prototype, a plan for testing it with real people, and an analysis of what they said."
+output = "test-plan.md, findings.html"
+builds_on = ["index.html"]
+asks = ["Audit my design", "Plan a 5-person user test for my prototype", "Here are my interview notes, what did we learn?"]
+
+[[phase]]
+id = "pitch"
+title = "Pitch"
+goal = "Present the concept and the business case."
+output = "deck.html"
+builds_on = ["concept-brief.md", "index.html", "findings.html"]
+asks = ["Make a pitch deck from my project files", "Write a one-page product spec", "Estimate the business case"]
+
 # ------------------------------------------- strategy & copy (third party)
 [[bundle]]
 id = "brainstorming"
@@ -116,6 +237,7 @@ kind = "upstream"
 upstream = "superpowers"
 path = "skills/brainstorming"
 category = "Strategy, ideas & copy"
+phase = "sharpen"
 exclude = ["scripts/**", "visual-companion.md"]
 description = "Turn a rough idea (a product, feature, campaign, business or presentation) into a clear, agreed design brief before anything is built: asks focused questions, lays out two or three approaches with trade-offs, and writes a short brief for approval. Use when a student has an idea but not yet a clear brief."
 notes = [
@@ -126,11 +248,27 @@ notes = [
 ]
 
 [[bundle]]
+id = "customer-research"
+kind = "upstream"
+upstream = "marketingskills"
+path = "skills/customer-research"
+category = "Strategy, ideas & copy"
+phase = ["frame", "test"]
+exclude = ["evals/**"]
+description = "Understand customers from real evidence: extract jobs to be done, pains and desired outcomes from interviews, reviews, surveys or forum posts; plan and run interviews and surveys; build evidence-based personas; say what is safe to conclude and what to ask next."
+notes = [
+  "**Course context:** students often start from a company, one product or service and the customer's job to be done. If `/home/user/projects/<slug>/brief.md` exists, read it first (instead of `.agents/product-marketing.md`) and save findings as `/home/user/projects/<slug>/research.md`.",
+  "**Online sources:** only use web search or fetch tools if this chat has them; otherwise ask the student to paste reviews, posts or notes. Never invent quotes.",
+  "**Not in this kit:** `cro`, `competitors`, `ads`, `cold-email` and the other marketingskills skills it mentions; give that advice directly.",
+]
+
+[[bundle]]
 id = "copywriting"
 kind = "upstream"
 upstream = "marketingskills"
 path = "skills/copywriting"
 category = "Strategy, ideas & copy"
+phase = "sharpen"
 exclude = ["evals/**"]
 description = "Write or rewrite marketing page copy (homepage, landing, pricing, feature, about) and decide which headline, promise and message to lead with. Diagnoses the input first, keeps claims supportable (flags missing proof as [NEED: …]) and avoids AI-sounding phrasing."
 notes = [
@@ -145,6 +283,7 @@ kind = "upstream"
 upstream = "marketingskills"
 path = "skills/marketing-psychology"
 category = "Strategy, ideas & copy"
+phase = "sharpen"
 exclude = ["evals/**"]
 description = "Apply psychology and mental models to marketing and product decisions: why buyers behave as they do (anchoring, social proof, loss aversion, default effect, framing, …), which principles fit a situation, and whether a persuasion tactic is honest. Use for pricing, onboarding, landing-page or campaign reasoning."
 notes = [
@@ -157,72 +296,86 @@ notes = [
 id = "web-prototype"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "saas-landing"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "pricing-page"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "waitlist-page"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 notes = ["**Seed fonts:** `assets/template.html` loads `{{DISPLAY_FONT_URL}}` / `{{BODY_FONT_URL}}` from Google Fonts. Delete those three `<link>` lines (preconnects included) and instead copy the brand's open fonts per `FONTS.md` and link their local `font.css`; set `{{DISPLAY_FONT_CSS}}` / `{{BODY_FONT_CSS}}` to the open family names."]
 
 [[bundle]]
 id = "faq-page"
 kind = "skill"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "blog-post"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "docs-page"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "dashboard"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "social-media-dashboard"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "kanban-board"
 kind = "template"
 category = "Web & product prototypes"
+phase = "prototype"
 
 [[bundle]]
 id = "mobile-app"
 kind = "template"
 category = "Mobile"
+phase = "prototype"
 
 [[bundle]]
 id = "mobile-onboarding"
 kind = "template"
 category = "Mobile"
+phase = "prototype"
 
 [[bundle]]
 id = "gamified-app"
 kind = "template"
 category = "Mobile"
+phase = "prototype"
 
 [[bundle]]
 id = "login-flow"
 kind = "skill"
 category = "Mobile"
+phase = "prototype"
 description = "Mobile login and authentication screens (phone + SMS code, password, social sign-in) with default, loading and error states. Use for \"login\", \"sign in\", \"sign up\" or \"auth flow\" briefs."
 
 # ---------------------------------------------------------------- wireframes
@@ -230,78 +383,93 @@ description = "Mobile login and authentication screens (phone + SMS code, passwo
 id = "wireframe-sketch"
 kind = "template"
 category = "Wireframes (low fidelity)"
+phase = "sketch"
 
 [[bundle]]
 id = "wireframe-greybox"
 kind = "template"
 category = "Wireframes (low fidelity)"
+phase = "sketch"
 
 [[bundle]]
 id = "wireframe-annotated"
 kind = "template"
 category = "Wireframes (low fidelity)"
+phase = "sketch"
 
 [[bundle]]
 id = "wireframe-mobile-flow"
 kind = "template"
 category = "Wireframes (low fidelity)"
+phase = "sketch"
 
 # ---------------------------------------------------------------- marketing
 [[bundle]]
 id = "email-marketing"
 kind = "template"
 category = "Marketing & content"
+phase = "prototype"
 
 [[bundle]]
 id = "social-carousel"
 kind = "template"
 category = "Marketing & content"
+phase = "prototype"
 
 [[bundle]]
 id = "digital-eguide"
 kind = "template"
 category = "Marketing & content"
+phase = "prototype"
 
 # ---------------------------------------------------------- business documents
 [[bundle]]
 id = "pm-spec"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "team-okrs"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "finance-report"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "dcf-valuation"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "meeting-notes"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "hr-onboarding"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "invoice"
 kind = "template"
 category = "Business documents"
+phase = "pitch"
 
 [[bundle]]
 id = "data-report"
 kind = "skill"
 category = "Business documents"
+phase = "test"
 description = "Turn CSV, Excel or JSON data into a polished single-page visual report with KPI cards, Chart.js charts and a data table. Use for \"data report\", \"visualize this spreadsheet\" or \"KPI report\" briefs."
 
 # -------------------------------------------------------------------- decks
@@ -309,18 +477,21 @@ description = "Turn CSV, Excel or JSON data into a polished single-page visual r
 id = "simple-deck"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "General-purpose horizontal-swipe HTML slide deck built from a seed template and eight tested slide layouts (cover, body, big stat, three points, pipeline, quote, before/after, closing). Default for \"make a deck\" or \"presentation\" briefs."
 
 [[bundle]]
 id = "weekly-update"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "Weekly team update deck: headline number, what shipped, in flight, blocked, metrics and asks for next week. Use for \"weekly update\", \"status update\", \"standup deck\" or \"team report\" briefs."
 
 [[bundle]]
 id = "html-ppt-pitch-deck"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "Startup fundraising pitch deck (problem, solution, traction, market, business model, team, the ask) using the html-ppt template family with keyboard navigation and themes. Use for \"pitch deck\", \"investor deck\" or \"demo day\" briefs."
 companions = ["html-ppt"]
 notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companion to import local fonts from `assets/fonts/` instead of Google Fonts. With Recipe A also copy that folder (`cp -r ~/od/companions/html-ppt/assets/fonts ~/projects/<slug>/assets/`). With Recipe B (inline) use Recipe A for `fonts.css` only, so the relative font URLs keep working. Chinese Noto faces are not shipped; system fonts are used for CJK text."]
@@ -329,6 +500,7 @@ notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companio
 id = "html-ppt-product-launch"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "B2B product launch / sales proposal deck using the html-ppt template family with keyboard navigation and themes. Use for \"product launch\", \"sales deck\" or \"go-to-market presentation\" briefs."
 companions = ["html-ppt"]
 notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companion to import local fonts from `assets/fonts/` instead of Google Fonts. With Recipe A also copy that folder (`cp -r ~/od/companions/html-ppt/assets/fonts ~/projects/<slug>/assets/`). With Recipe B (inline) use Recipe A for `fonts.css` only, so the relative font URLs keep working. Chinese Noto faces are not shipped; system fonts are used for CJK text."]
@@ -337,6 +509,7 @@ notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companio
 id = "kami-deck"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "Magazine-style horizontal swipe deck in the kami design system: parchment pages, ink-blue cover and chapter slides, serif type. Use for calm, editorial or academic presentations such as research reviews or lab meetings."
 brands = ["kami"]
 
@@ -344,6 +517,7 @@ brands = ["kami"]
 id = "ib-pitch-book"
 kind = "template"
 category = "Presentations"
+phase = "pitch"
 description = "Investment-banking style pitch book: market map, comparable companies, valuation football field, sensitivity tables and strategic options, with confidentiality treatment. Use for \"pitch book\", \"M&A deck\" or \"strategic alternatives\" briefs."
 
 # ---------------------------------------------------- research, review, polish
@@ -351,26 +525,31 @@ description = "Investment-banking style pitch book: market map, comparable compa
 id = "research-decision-room"
 kind = "skill"
 category = "Research & review"
+phase = ["frame", "test"]
 
 [[bundle]]
 id = "reference-design-contract"
 kind = "skill"
 category = "Research & review"
+phase = "sharpen"
 
 [[bundle]]
 id = "critique"
 kind = "template"
 category = "Research & review"
+phase = "test"
 
 [[bundle]]
 id = "web-design-guidelines"
 kind = "skill"
 category = "Research & review"
+phase = "test"
 
 [[bundle]]
 id = "frontend-design"
 kind = "skill"
 category = "Research & review"
+phase = "prototype"
 
 # ------------------------------------------------------------------ brands
 # Design systems shipped under od/design-systems/. Only DESIGN.md, tokens.css,

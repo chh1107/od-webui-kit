@@ -1,7 +1,7 @@
 ---
 name: od-design-studio-de
 description: |
-  Deutschsprachiger Einstieg für Design-Prototypen (Website, Landingpage, App-Screen, Dashboard, Wireframe, Präsentation, Geschäftsdokument). Gleicher Ablauf wie od-design-studio: Briefing klären, od-*-Vorlage und Designsystem wählen, HTML im Terminal bauen, Vorschau zeigen, selbst prüfen, iterieren.
+  Deutschsprachiger Einstieg für Designprojekte und für „Was kannst du?“: Prozesslandkarte von der Aufgabenstellung (Job to be done, How-Might-We) über Ideenfindung, Konzeptauswahl, Skizzen und Prototyp bis zu Test und Pitch; dazu der Bau-Ablauf für Websites, App-Screens, Dashboards, Wireframes, Präsentationen und Geschäftsdokumente.
 ---
 
 # Design Studio (deutsch)
@@ -27,6 +27,12 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 
 ## Ablauf
 
+0. **Orientierung:** Bei „Was kannst du?“ oder „Wie geht es weiter?“ aus
+   `/home/user/od/STUDIO-MAP.md` antworten (Phasen, je ein Beispielsatz,
+   Grenzen), auf Deutsch. Deutsche Phasennamen: Aufgabe schärfen,
+   Ideen finden, Konzept auswählen, Konzept ausarbeiten, Skizzieren,
+   Prototyp, Testen und verbessern, Pitch. „How Might We“ (HMW) und
+   „Job to be done“ bleiben als Fachbegriffe stehen.
 1. **Sprache:** Antworte auf Deutsch. Dateinamen, Ordnernamen (`slug`),
    CSS-Klassen und Code bleiben englisch.
 2. **Inhalte:** Schreibe sichtbare Texte im Prototyp auf Deutsch, außer die
@@ -58,6 +64,7 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 |---|---|
 | Übersicht | `/home/user/od/CATALOG.md` |
 | Hauptablauf | Skill `od-design-studio` |
+| Prozesslandkarte | `/home/user/od/STUDIO-MAP.md` |
 | Eigene Arbeiten | `/home/user/projects/<slug>/index.html` |
 | Vorschau | `python3 -m http.server 8080 --directory ~/projects` |
 

@@ -30,3 +30,15 @@ licence texts are copied to od/licenses/):
   Apache-2.0) and other MIT works; see gstack's NOTICE.md. The kit adds
   runtime notes and a hand-written skill around them and does not modify
   the extracted text.
+
+- od-ideation references (od/references/creative-director/*.md):
+  methods-catalog.md, method-selection-matrix.md and insight-mining.md
+  from smixs/creative-director-skill, Copyright (c) 2026 Serge Shima
+  (https://sergeshima.com, https://t.me/aimastersme, https://aimasters.me),
+  licensed under Creative Commons Attribution 4.0 International
+  (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. The files are
+  copied unchanged (with a provenance header) and keep the author's credit
+  line; the hand-written od-ideation skill adapts their use from
+  advertising to products and services. Licence text: od/licenses/creative-director-LICENSE.
+- od-customer-research: coreyhaines31/marketingskills skills/customer-research,
+  MIT License (see above).

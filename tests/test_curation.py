@@ -53,6 +53,34 @@ class CurationTests(unittest.TestCase):
             load('[[extract]]\nupstream = "nope"\nfile = "f"\nstart = "# A"\nto = "x.md"\n')
 
 
+class PhaseTests(unittest.TestCase):
+    BASE = """
+    [[phase]]
+    id = "ideate"
+    title = "Ideate"
+    goal = "g"
+    output = "ideas.md"
+    [[phase]]
+    id = "test"
+    title = "Test"
+    goal = "g"
+    output = "t.md"
+    """
+
+    def test_bundle_phase_list(self):
+        c = load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\nphase = ["ideate", "test"]\n')
+        self.assertEqual(c.bundles[0].phase, ["ideate", "test"])
+        self.assertEqual([p.id for p in c.phases], ["ideate", "test"])
+
+    def test_unknown_phase(self):
+        with self.assertRaises(curation.CurationError):
+            load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\nphase = "pitch"\n')
+
+    def test_missing_phase(self):
+        with self.assertRaises(curation.CurationError):
+            load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\n')
+
+
 class ExtractSectionTests(unittest.TestCase):
     def test_section_bounds(self):
         with tempfile.TemporaryDirectory() as d:

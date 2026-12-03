@@ -64,10 +64,27 @@ class BuildTests(unittest.TestCase):
             f"{self.cur.name_prefix}{b.id}"
             for b in self.cur.bundles
             if b.kind != "upstream" or self.fetched(b.upstream)
-        } | {"od-design-studio", "od-design-studio-de"}
-        if self.fetched("gstack"):
-            expected.add("od-design-audit")
+        }
+        for g in (ROOT / "glue").iterdir():
+            if (g / "SKILL.md").is_file():
+                needs = self.cur.glue_requires.get(g.name, [])
+                if all((self.term / r).exists() for r in needs):
+                    expected.add(g.name)
         self.assertEqual(names, expected)
+
+    def test_studio_map(self):
+        text = (self.od / "STUDIO-MAP.md").read_text(encoding="utf-8")
+        built = {p.name for p in self.skill_dirs()}
+        for i, ph in enumerate(self.cur.phases, 1):
+            with self.subTest(phase=ph.id):
+                self.assertIn(f"## {i}. {ph.title}", text)
+                self.assertIn(f"`{ph.output}`", text)
+        for name in re.findall(r"\| `(od-[\w-]+)` \|", text):
+            self.assertIn(name, built, f"STUDIO-MAP lists {name}, which isn't built")
+        self.assertIn("What the studio cannot do", text)
+        manifest = json.loads((self.out / "build-manifest.json").read_text(encoding="utf-8"))
+        unphased = [s["name"] for s in manifest["skills"] if not s.get("phase")]
+        self.assertEqual(unphased, [])
 
     def test_upstream_skills(self):
         ups = [b for b in self.cur.bundles if b.kind == "upstream" and self.fetched(b.upstream)]

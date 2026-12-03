@@ -258,7 +258,8 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         _check_owui_limits(res.name, dst, report)
         od = res.od_meta.get("od") or {}
         report.skills.append(
-            {"name": res.name, "source": b.origin(cur.upstreams), "category": b.category, "mode": od.get("mode"), "description": res.description}
+            {"name": res.name, "source": b.origin(cur.upstreams), "category": b.category, "phase": b.phase,
+             "mode": od.get("mode"), "description": res.description}
         )
 
     # -- glue skills (hand-written, shipped verbatim) --------------------------
@@ -276,7 +277,8 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             for f in copy_tree(gdir, skills_root / name, []):
                 _retarget_home(f, cur.home)
             category = cur.glue_categories.get(name, "Start here")
-            entry = {"name": name, "source": "glue", "category": category, "mode": "studio", "description": meta.get("description", "")}
+            entry = {"name": name, "source": "glue", "category": category, "phase": cur.glue_phases.get(name, []),
+                     "mode": "studio", "description": meta.get("description", "")}
             if category == "Start here":
                 glue_entries.append(entry)
             else:
@@ -296,6 +298,11 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             _retarget_home(target, cur.home)
 
     (od_root / "CATALOG.md").write_text(render_catalog(report, cur), encoding="utf-8")
+    if cur.phases:
+        (od_root / "STUDIO-MAP.md").write_text(render_studio_map(report, cur), encoding="utf-8")
+        for s in report.skills:
+            if not s.get("phase"):
+                report.warnings.append(f"{s['name']}: no phase; missing from STUDIO-MAP.md")
     (od_root / "VERSION").write_text(
         f"od-webui-kit {__version__}\nopen-design {report.source_commit or 'unknown'}\n", encoding="utf-8"
     )
@@ -410,6 +417,80 @@ def write_skills_zip(skills_root: Path, target: Path) -> None:
                     zf.write(f, f"{skill.name}/{f.relative_to(skill).as_posix()}")
 
 
+# What the studio can't do. Shown in STUDIO-MAP.md so the agent (and students)
+# don't over-promise. Keep in sync with what the kit really ships.
+STUDIO_LIMITS = [
+    "No live backend, database, login or real form submissions: prototypes are self-contained HTML/CSS/JS and interactions are simulated.",
+    "No image, video or audio generation: visuals are built with CSS, SVG and labelled placeholders, or with images the student uploads.",
+    "No real users: the studio prepares tests and analyses notes, but the student runs the sessions (`od-test-plan`).",
+    "No invented facts: market sizes, quotes and traction figures need a source; example values are labelled as examples.",
+    "No brand fonts: proprietary typefaces are replaced by open look-alikes (see each brand's `FONTS.md`).",
+]
+
+
+def _short(desc: str, n: int = 200) -> str:
+    d = desc.split(" Triggers:")[0].replace("|", "\\|").strip()
+    return d if len(d) <= n else d[: n - 3].rsplit(" ", 1)[0] + "…"
+
+
+def render_studio_map(report: BuildReport, cur: Curation) -> str:
+    """The studio's process map: phases, what each produces, which skills help."""
+    home = cur.home.rstrip("/")
+    by_phase: dict[str, list[dict]] = {}
+    for s in report.skills:
+        for ph in s.get("phase") or []:
+            by_phase.setdefault(ph, []).append(s)
+    lines = [
+        "# Design Studio map",
+        "",
+        "The studio supports a design project from a framed challenge to a pitch.",
+        "Each phase leaves one file in the student's project folder",
+        f"(`{home}/projects/<slug>/`), and the next phase builds on it. Students can",
+        "enter at any phase; ask which file they already have.",
+        "",
+        "**Agent:** when a student asks what you can do, answer from this map",
+        "(phases, example requests, outputs, limits) instead of listing skills or",
+        "file names. After finishing a step, name the next phase and one request",
+        "that would start it.",
+        "",
+        "## Overview",
+        "",
+        "| # | Phase | Goal | Leaves behind |",
+        "|---|---|---|---|",
+    ]
+    for i, ph in enumerate(cur.phases, 1):
+        lines.append(f"| {i} | **{ph.title}** | {ph.goal} | `{ph.output}` |")
+    for i, ph in enumerate(cur.phases, 1):
+        lines += ["", f"## {i}. {ph.title}", "", ph.goal, ""]
+        if ph.builds_on:
+            lines.append("**Builds on:** " + ", ".join(f"`{f}`" for f in ph.builds_on))
+        lines.append(f"**Leaves behind:** `{ph.output}`")
+        lines += ["", "**Ask for example:**", ""]
+        lines += [f"- “{a}”" for a in ph.asks]
+        skills = by_phase.get(ph.id, [])
+        if skills:
+            lines += ["", "**Skills:**", "", "| Skill | Use it for |", "|---|---|"]
+            lines += [f"| `{s['name']}` | {_short(s['description'])} |" for s in skills]
+    general = by_phase.get("*", [])
+    if general:
+        lines += ["", "## Across all phases", ""]
+        lines += [f"- `{s['name']}`: {_short(s['description'], 160)}" for s in general]
+    lines += [
+        "",
+        "## Good habits",
+        "",
+        "- Keep one project folder per challenge and let each phase write its file there.",
+        "- Ask for the edge states (empty, loading, error, success) in prototypes: reviewers probe them.",
+        "- Ask “why?” about any design decision; the reasoning is part of the work.",
+        "",
+        "## What the studio cannot do",
+        "",
+    ]
+    lines += [f"- {x}" for x in STUDIO_LIMITS]
+    lines += ["", f"Full list of skills, brands, fonts and frameworks: `{home}/{cur.od_subdir}/CATALOG.md`.", ""]
+    return "\n".join(lines)
+
+
 def render_catalog(report: BuildReport, cur: Curation) -> str:
     lines = [
         "# Design Studio catalog",
@@ -421,6 +502,8 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
         + "/`.",
         "",
         f"Packaged from Open Design `{(report.source_commit or 'unknown')[:10]}`.",
+        "",
+        f"For the process (which phase, what comes next) see `{cur.home}/{cur.od_subdir}/STUDIO-MAP.md`.",
         "",
         "## Skills (pick one per artifact)",
         "",
