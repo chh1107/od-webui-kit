@@ -57,6 +57,9 @@ class Paths:
     def frameworks(self) -> str:
         return self._abs(f"{self.od}/frameworks")
 
+    def fonts(self) -> str:
+        return self._abs(f"{self.od}/fonts")
+
     def catalog(self) -> str:
         return self._abs(f"{self.od}/CATALOG.md")
 
@@ -179,7 +182,8 @@ def runtime_notes(
         for brand in brands:
             lines.append(
                 f"- **Design system (fixed):** this skill always uses `{brand}`. Read "
-                f"`{paths.design_systems()}/{brand}/DESIGN.md` and `tokens.css` before building."
+                f"`{paths.design_systems()}/{brand}/DESIGN.md`, `tokens.css` and `FONTS.md` before building, "
+                "and load the open fonts `FONTS.md` lists."
             )
     elif uses_ds:
         lines.append(
@@ -190,6 +194,12 @@ def runtime_notes(
             "If no brand was chosen, ask once, offering 3–4 fitting options; if the student does not care, "
             f"use `{default_design_system}`. Wherever the workflow says \"the active DESIGN.md\" or "
             "\"injected above\", it means these files."
+        )
+        lines.append(
+            f"- **Fonts:** brand typefaces are not installed and most are proprietary. Follow the brand's "
+            f"`FONTS.md` (same folder): copy the listed open fonts from `{paths.fonts()}/` into the project and "
+            "link their `font.css`, so the page never silently falls back to Arial. No Google Fonts or other "
+            "font CDNs."
         )
     else:
         lines.append(

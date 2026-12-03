@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Fetch the third-party skill repositories listed under [[upstream]] in curation.toml.
+"""Fetch third-party inputs pinned in curation.toml into vendor/.
 
-    python3 fetch.py              # clone/check out every pinned commit into vendor/
+[[upstream]] skill repositories (git, pinned commit) and [[font]] web fonts
+(Fontsource npm packages, pinned version, integrity-checked).
+
+    python3 fetch.py              # fetch everything that is missing or off-pin
     python3 fetch.py --check      # report status only, exit 1 if anything is missing
-    python3 fetch.py --latest     # show the newest upstream commit next to the pin
+    python3 fetch.py --latest     # show newer upstream commits / font versions
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from odkit import curation, upstream  # noqa: E402
+from odkit import curation, fonts, upstream  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,6 +47,26 @@ def main(argv: list[str] | None = None) -> int:
         except upstream.FetchError as exc:
             bad += 1
             print(f"{up.name:18} ERROR {exc}", file=sys.stderr)
+
+    for font in cur.fonts.values():
+        label = f"font:{font.id}"
+        try:
+            st = fonts.status(cur, font)
+            if args.check:
+                bad += st != "ok"
+                print(f"{label:18} {st:10} {font.package}@{font.version}")
+            elif args.latest:
+                meta = fonts.latest(font)
+                flag = "up to date" if meta == font.version else f"newer: {meta}"
+                print(f"{label:18} pinned {font.version:10} {flag}")
+            elif st != "ok":
+                fonts.fetch(cur, font)
+                print(f"{label:18} {font.version:10} {fonts.font_dir(cur, font)}")
+            else:
+                print(f"{label:18} {font.version:10} (cached)")
+        except fonts.FontError as exc:
+            bad += 1
+            print(f"{label:18} ERROR {exc}", file=sys.stderr)
     return 1 if bad else 0
 
 

@@ -63,6 +63,27 @@ class Extract:
 
 
 @dataclass
+class Font:
+    """An open-licence web font from Fontsource (npm), pinned to one version."""
+
+    id: str
+    family: str
+    package: str
+    version: str
+    weights: list[int] = field(default_factory=list)
+
+    @property
+    def variable(self) -> bool:
+        return self.package.startswith("@fontsource-variable/")
+
+
+@dataclass
+class Substitute:
+    font: str
+    why: str
+
+
+@dataclass
 class Curation:
     source: Path
     terminal_root: str
@@ -80,6 +101,10 @@ class Curation:
     extracts: list[Extract] = field(default_factory=list)
     glue_categories: dict[str, str] = field(default_factory=dict)
     glue_requires: dict[str, list[str]] = field(default_factory=dict)
+    fonts: dict[str, Font] = field(default_factory=dict)
+    font_substitutes: dict[str, Substitute] = field(default_factory=dict)
+    fonts_dir: Path = Path("vendor/fonts")
+    companion_fonts: dict[str, dict] = field(default_factory=dict)
 
     def all_design_systems(self) -> list[str]:
         """Configured brands plus any hard dependency declared by a bundle."""
@@ -168,6 +193,25 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
             raise CurationError(f"extract {raw['to']}: unknown upstream {raw['upstream']!r}")
         extracts.append(Extract(upstream=raw["upstream"], file=raw["file"], start=raw["start"], end=raw.get("end"), to=raw["to"]))
 
+    fonts: dict[str, Font] = {}
+    for raw in data.get("font", []):
+        missing = [k for k in ("id", "family", "package", "version") if k not in raw]
+        if missing:
+            raise CurationError(f"font {raw!r} is missing {missing}")
+        if raw["id"] in fonts:
+            raise CurationError(f"font {raw['id']} listed twice")
+        font = Font(raw["id"], raw["family"], raw["package"], raw["version"], [int(w) for w in raw.get("weights", [])])
+        if not font.variable and not font.weights:
+            raise CurationError(f"font {font.id}: static packages need `weights`")
+        if not font.package.startswith(("@fontsource-variable/", "@fontsource/")):
+            raise CurationError(f"font {font.id}: only Fontsource packages are supported")
+        fonts[font.id] = font
+    subs: dict[str, Substitute] = {}
+    for name, raw in data.get("font_substitutes", {}).items():
+        if raw.get("font") not in fonts:
+            raise CurationError(f"font substitute {name!r}: unknown font {raw.get('font')!r}")
+        subs[name.lower()] = Substitute(raw["font"], raw.get("why", ""))
+
     ds = data.get("design_systems", {})
     return Curation(
         source=src.resolve(),
@@ -186,4 +230,22 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
         extracts=extracts,
         glue_categories={g["name"]: g["category"] for g in data.get("glue", []) if "category" in g},
         glue_requires={g["name"]: list(g.get("requires", [])) for g in data.get("glue", [])},
+        fonts=fonts,
+        font_substitutes=subs,
+        fonts_dir=(base / data.get("fonts", {}).get("path", "vendor/fonts")).resolve(),
+        companion_fonts=_companion_fonts(data.get("companion_fonts", {}), fonts),
     )
+
+
+def _companion_fonts(raw: dict, fonts: dict[str, Font]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for cid, spec in raw.items():
+        spec = dict(spec)
+        file = spec.pop("file", None)
+        if not file:
+            raise CurationError(f"companion_fonts.{cid}: missing `file`")
+        for fam, fid in spec.items():
+            if fid not in fonts:
+                raise CurationError(f"companion_fonts.{cid}: {fam!r} maps to unknown font {fid!r}")
+        out[cid] = {"file": file, "families": spec}
+    return out

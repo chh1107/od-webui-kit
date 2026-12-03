@@ -51,7 +51,8 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
 |---|---|
 | Everything available | `/home/user/od/CATALOG.md` |
 | Template skills | `od-*` skills (`view_skill`), files under `/home/user/.agents/skills/od-*/` |
-| Brand design systems | `/home/user/od/design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css}` |
+| Brand design systems | `/home/user/od/design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md}` |
+| Open web fonts | `/home/user/od/fonts/<id>/` (`font.css` + woff2 + OFL licence) |
 | Craft rules | `/home/user/od/craft/*.md` (`anti-ai-slop`, `typography`, `color`, `laws-of-ux`, …) |
 | Deck scaffold | `/home/user/od/frameworks/deck-skeleton.html` + `deck-framework.md` |
 | Student work | `/home/user/projects/<slug>/index.html` |
@@ -91,10 +92,19 @@ artifact gets its own folder: `/home/user/projects/<short-slug>/`.
    - Read the chosen brand's `USAGE.md`, `DESIGN.md` and `tokens.css`. Paste
      `tokens.css` into the first `<style>` block and use its variables; no
      new raw hex colours outside `:root`.
+   - **Fonts:** brand typefaces are not installed and most are proprietary
+     (Söhne, Cereal, SF Pro, Circular, …). Read the brand's `FONTS.md`, copy
+     the open fonts it lists from `/home/user/od/fonts/` into
+     `projects/<slug>/fonts/`, link their `font.css`, and put the open family
+     first in `--font-display` / `--font-body` / `--font-mono`. Tell the
+     student in one line which substitutes you used. Never load fonts from
+     Google Fonts or another CDN: pages must work offline, and third-party
+     font requests are a GDPR problem for published pages.
    - If the student supplied their own brand, write
      `/home/user/projects/<slug>/brand-spec.md` with six colour tokens (`--bg`,
      `--surface`, `--fg`, `--muted`, `--border`, `--accent`), display/body
-     font stacks and 3–5 rules, and use that instead.
+     font stacks and 3–5 rules, and use that instead. If their brand font
+     isn't open, pick the closest family from `/home/user/od/fonts/` and say so.
    - If the skill says it brings its own visual language (wireframes,
      kami), do not load a brand.
 3. **Read the craft rules** the skill names, and always
@@ -126,6 +136,8 @@ Re-open the file you wrote and check:
       all tags are closed.
 - [ ] Only design-system tokens are used; one accent colour, used at most
       twice per screen.
+- [ ] Every font in the token stacks that isn't a system font is loaded
+      from `projects/<slug>/fonts/` (per `FONTS.md`); no CDN font links.
 - [ ] No AI clichés: purple/indigo gradients, emoji as icons, a coloured left
       border on rounded cards, "10× faster" claims, more than one primary
       button for the same action in view.

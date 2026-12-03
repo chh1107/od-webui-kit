@@ -5,6 +5,8 @@ This terminal has the Open Design kit installed for design prototyping.
 - For any design, prototype, wireframe, deck or business-document request,
   load the skill `od-design-studio` (German chats: `od-design-studio-de`)
   and follow it. Catalog: `/home/user/od/CATALOG.md`.
+- Brand fonts: follow `~/od/design-systems/<brand>/FONTS.md` and load the
+  open fonts from `~/od/fonts/` locally; never Google Fonts or other CDNs.
 - Student work goes in `/home/user/projects/<slug>/`. Never modify
   `/home/user/od/` or `/home/user/.agents/skills/`.
 - Paths: file tools need absolute paths (`/home/user/…`, `~` is not

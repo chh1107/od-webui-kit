@@ -166,6 +166,39 @@ class BuildTests(unittest.TestCase):
             with self.subTest(file=str(f.relative_to(self.term))):
                 self.assertIsNone(shell.search(f.read_text(encoding="utf-8")))
 
+    def test_fonts_shipped_and_mapped(self):
+        from odkit import fonts as fontmod
+        if not any(fontmod.status(self.cur, f) == "ok" for f in self.cur.fonts.values()):
+            self.skipTest("fonts not fetched (run fetch.py)")
+        fonts_dir = self.od / "fonts"
+        for fid in self.cur.fonts:
+            d = fonts_dir / fid
+            with self.subTest(font=fid):
+                css = (d / "font.css").read_text(encoding="utf-8")
+                self.assertIn("Open Font License", (d / "LICENSE").read_text(encoding="utf-8"))
+                for ref in re.findall(r"url\(\./([^)]+)\)", css):
+                    self.assertEqual((d / ref).read_bytes()[:4], b"wOF2", ref)
+        for brand in self.cur.all_design_systems():
+            md = self.od / "design-systems" / brand / "FONTS.md"
+            with self.subTest(brand=brand):
+                text = md.read_text(encoding="utf-8")
+                for fid in re.findall(r"cp -r ~/od/fonts/([\w-]+) ", text):
+                    self.assertTrue((fonts_dir / fid / "font.css").is_file(), fid)
+        manifest = json.loads((self.out / "build-manifest.json").read_text(encoding="utf-8"))
+        for brand, roles in manifest["brand_fonts"].items():
+            with self.subTest(brand=brand):
+                self.assertTrue(roles.get("display") or roles.get("body"), "no open font for display/body")
+
+    def test_no_font_cdn_in_kit_files(self):
+        """Kit-written files and rewritten companion CSS never point at a font CDN."""
+        cdn = re.compile(r"fonts\.googleapis|fonts\.gstatic|fonts\.bunny|use\.typekit")
+        for f in list((self.od / "design-systems").rglob("FONTS.md")) + list((self.od / "fonts").rglob("*.css")):
+            self.assertIsNone(cdn.search(f.read_text(encoding="utf-8")), f)
+        for cid, spec in self.cur.companion_fonts.items():
+            f = self.od / "companions" / cid / spec["file"]
+            if f.is_file():
+                self.assertNotRegex(f.read_text(encoding="utf-8"), r"@import\s+url\(['\"]?https?://")
+
     def test_no_dangling_relative_links(self):
         for d in self.skill_dirs():
             text = (d / "SKILL.md").read_text(encoding="utf-8")

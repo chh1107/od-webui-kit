@@ -39,11 +39,16 @@ Kit (`/home/user/od/CATALOG.md` existiert).
    2. Für wen und mit welchem Ziel? (Vorschlag: Gründer:innen, Anmeldung zur Warteliste)
    3. Welcher Stil? (Vorschläge: `stripe`, `notion`, `duolingo`, `minimal` oder eigene Marke)
    4. Umfang? (Vorschlag: 5 Abschnitte)
-4. **Textlänge:** Deutsche Texte sind etwa 30 % länger als englische.
+4. **Schriften:** Markenschriften sind meist lizenzpflichtig und nicht
+   installiert. Lade die offenen Ersatzschriften aus der `FONTS.md` der
+   Marke (Ablauf in `od-design-studio`) und nenne den Studierenden in einem
+   Satz, welche du verwendet hast, zum Beispiel „Stripe nutzt Söhne;
+   ersetzt durch Inter Tight“.
+5. **Textlänge:** Deutsche Texte sind etwa 30 % länger als englische.
    Prüfe besonders Buttons, Navigation, Tabellen und Folientitel auf
    Überlauf und lass lange Komposita umbrechen (`hyphens: auto` mit
    `lang="de"`).
-5. **Abschluss:** kurze Zusammenfassung auf Deutsch: was gebaut wurde,
+6. **Abschluss:** kurze Zusammenfassung auf Deutsch: was gebaut wurde,
    Dateipfad, Vorschau (Terminal → Browser-Tab → Ports → 8080 →
    `<slug>/`), 2–3 Ideen für den nächsten Schritt.
 

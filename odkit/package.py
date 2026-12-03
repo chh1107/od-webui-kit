@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import re
 import shutil
 import subprocess
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
-from . import __version__, deckframework, frontmatter, rewrite, upstream
+from . import __version__, deckframework, fonts, frontmatter, rewrite, upstream
 from .curation import Curation, Extract
 
 # Open WebUI workspace skill limits (docs: Workspace > Skills > Supporting files)
@@ -32,6 +34,8 @@ class BuildReport:
     craft: list[str] = field(default_factory=list)
     companions: list[str] = field(default_factory=list)
     upstreams: dict[str, dict] = field(default_factory=dict)
+    fonts: dict[str, dict] = field(default_factory=dict)
+    brand_fonts: dict[str, dict] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -120,6 +124,36 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
                 shutil.copy2(bdir / name, ds_root / brand / name)
         report.design_systems.append(brand)
 
+    # -- fonts -----------------------------------------------------------
+    fonts_root = od_root / "fonts"
+    shipped_fonts: set[str] = set()
+    for font in cur.fonts.values():
+        if fonts.status(cur, font) == "missing":
+            report.warnings.append(f"font {font.id} not fetched; run `python3 fetch.py`")
+            continue
+        try:
+            sf = fonts.build_font(cur, font, fonts_root)
+        except fonts.FontError as exc:
+            report.warnings.append(f"font {font.id}: {exc}")
+            continue
+        shipped_fonts.add(font.id)
+        report.fonts[font.id] = {"family": font.family, "package": f"{font.package}@{font.version}", "files": len(sf.files), "licence": sf.licence}
+    for brand in report.design_systems:
+        tokens = src / "design-systems" / brand / "tokens.css"
+        if not tokens.is_file():
+            continue
+        maps = fonts.map_brand(tokens.read_text(encoding="utf-8"), cur)
+        for m in maps:
+            if m.font_id and m.font_id not in shipped_fonts:
+                report.warnings.append(f"{brand}: substitute font {m.font_id} for {m.brand_face} not shipped; dropped from FONTS.md")
+                m.font_id, m.why = None, ""
+            elif not m.font_id and m.brand_face:
+                report.warnings.append(f"{brand}: no open substitute for {m.role} face {m.brand_face!r} (add one to [font_substitutes])")
+        (ds_root / brand / "FONTS.md").write_text(
+            fonts.render_fonts_md(brand, maps, cur, cur.home, cur.od_subdir), encoding="utf-8"
+        )
+        report.brand_fonts[brand] = {m.role: m.font_id for m in maps}
+
     # -- companions ------------------------------------------------------
     for cid in cur.companions():
         csrc = src / "design-templates" / cid
@@ -130,6 +164,8 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             continue
         copy_tree(csrc, od_root / "companions" / cid, cur.companion_excludes.get(cid, []))
         report.companions.append(cid)
+        if cid in cur.companion_fonts:
+            localize_companion_fonts(od_root / "companions" / cid, cur.companion_fonts[cid], shipped_fonts, cur, report)
 
     # -- deck framework -------------------------------------------------
     fw_dir = od_root / "frameworks"
@@ -278,10 +314,66 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         "craft": report.craft,
         "companions": report.companions,
         "upstreams": report.upstreams,
+        "fonts": report.fonts,
+        "brand_fonts": report.brand_fonts,
         "warnings": report.warnings,
     }
     (out / "build-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
+
+
+_IMPORT_RE = re.compile(r"""@import\s+url\(\s*['"]?(https?://[^'")]+)['"]?\s*\)\s*;""")
+
+
+def localize_companion_fonts(cdir: Path, spec: dict, shipped: set[str], cur: Curation, report: BuildReport) -> None:
+    """Replace web-font @imports in a companion CSS file with local font.css imports.
+
+    The companion keeps working when its assets are copied into a project
+    together with the referenced font folders (`fonts/<id>/`, next to the
+    copied CSS file's folder).
+    """
+    target = cdir / spec["file"]
+    if not target.is_file():
+        report.warnings.append(f"companion font file {target} not found")
+        return
+    css = target.read_text(encoding="utf-8")
+    families = {k.lower(): v for k, v in spec["families"].items()}
+    used: list[tuple[str, str]] = []
+    dropped: list[str] = []
+
+    def repl(m: re.Match[str]) -> str:
+        url = m.group(1)
+        fams = [unquote(f.split(":")[0]).replace("+", " ") for f in re.findall(r"family=([^&]+)", url)]
+        out = []
+        for fam in fams:
+            fid = families.get(fam.lower())
+            if fid and fid in shipped:
+                if (fid, fam) not in used:
+                    used.append((fid, fam))
+                out.append(f"@import url('fonts/{fid}/font.css'); /* {fam} — local, was {urlparse(url).netloc} */")
+            else:
+                dropped.append(fam)
+                out.append(f"/* {fam}: CDN import removed; falls back to the next family in the stack */")
+        return "\n".join(out)
+
+    new = _IMPORT_RE.sub(repl, css)
+    if new == css:
+        return
+    target.write_text(new, encoding="utf-8")
+    fonts_dir = target.parent / "fonts"
+    for fid, fam in used:
+        dst = fonts_dir / fid
+        shutil.copytree(cdir.parents[1] / "fonts" / fid, dst, dirs_exist_ok=True)
+        # The companion's CSS asks for the family by its original name ('Inter'),
+        # the shipped font.css declares Fontsource's ('Inter Variable').
+        face_css = dst / "font.css"
+        face_css.write_text(
+            face_css.read_text(encoding="utf-8")
+            .replace(f"font-family: '{cur.fonts[fid].family}';", f"font-family: '{fam}';")
+            .replace(f"use font-family: '{cur.fonts[fid].family}'.", f"use font-family: '{fam}' (renamed for html-ppt)."),
+            encoding="utf-8",
+        )
+    report.warnings += [f"{cdir.name}: no shipped font for {fam!r}; system fallback" for fam in dropped if not re.search(r"\b(SC|TC|JP|KR)\b", fam)]
 
 
 def extract_section(path: Path, ex: Extract) -> str:
@@ -350,7 +442,7 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
         lines.append(f"| `{brand}` | {category} | {summary} |")
     lines += [
         "",
-        f"Use: read `{cur.home}/{cur.od_subdir}/design-systems/<brand>/USAGE.md`, `DESIGN.md` and `tokens.css`.",
+        f"Use: read `{cur.home}/{cur.od_subdir}/design-systems/<brand>/USAGE.md`, `DESIGN.md`, `tokens.css` and `FONTS.md`.",
         f"Default when the student has no preference: `{cur.default_design_system}`.",
         "",
         "## Craft rules (brand-agnostic)",
@@ -358,6 +450,15 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
     ]
     lines += [f"- `{cur.home}/{cur.od_subdir}/craft/{c}.md`" for c in report.craft]
     lines += [
+        "",
+        "## Fonts (open licence, shipped)",
+        "",
+        "Brand faces are not installed and mostly proprietary; each brand's `FONTS.md` names the open",
+        f"substitute to load from `{cur.home}/{cur.od_subdir}/fonts/<id>/` (copy the folder, link `font.css`).",
+        "",
+        "| Folder | Family | Package |",
+        "|---|---|---|",
+        *[f"| `{fid}` | {info['family']} | `{info['package']}` |" for fid, info in report.fonts.items()],
         "",
         "## Frameworks",
         "",

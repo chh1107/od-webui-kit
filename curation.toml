@@ -172,6 +172,7 @@ category = "Web & product prototypes"
 id = "waitlist-page"
 kind = "template"
 category = "Web & product prototypes"
+notes = ["**Seed fonts:** `assets/template.html` loads `{{DISPLAY_FONT_URL}}` / `{{BODY_FONT_URL}}` from Google Fonts. Delete those three `<link>` lines (preconnects included) and instead copy the brand's open fonts per `FONTS.md` and link their local `font.css`; set `{{DISPLAY_FONT_CSS}}` / `{{BODY_FONT_CSS}}` to the open family names."]
 
 [[bundle]]
 id = "faq-page"
@@ -322,6 +323,7 @@ kind = "template"
 category = "Presentations"
 description = "Startup fundraising pitch deck (problem, solution, traction, market, business model, team, the ask) using the html-ppt template family with keyboard navigation and themes. Use for \"pitch deck\", \"investor deck\" or \"demo day\" briefs."
 companions = ["html-ppt"]
+notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companion to import local fonts from `assets/fonts/` instead of Google Fonts. With Recipe A also copy that folder (`cp -r ~/od/companions/html-ppt/assets/fonts ~/projects/<slug>/assets/`). With Recipe B (inline) use Recipe A for `fonts.css` only, so the relative font URLs keep working. Chinese Noto faces are not shipped; system fonts are used for CJK text."]
 
 [[bundle]]
 id = "html-ppt-product-launch"
@@ -329,6 +331,7 @@ kind = "template"
 category = "Presentations"
 description = "B2B product launch / sales proposal deck using the html-ppt template family with keyboard navigation and themes. Use for \"product launch\", \"sales deck\" or \"go-to-market presentation\" briefs."
 companions = ["html-ppt"]
+notes = ["**Fonts:** the kit rewrote `assets/fonts.css` in the html-ppt companion to import local fonts from `assets/fonts/` instead of Google Fonts. With Recipe A also copy that folder (`cp -r ~/od/companions/html-ppt/assets/fonts ~/projects/<slug>/assets/`). With Recipe B (inline) use Recipe A for `fonts.css` only, so the relative font URLs keep working. Chinese Noto faces are not shipped; system fonts are used for CJK text."]
 
 [[bundle]]
 id = "kami-deck"
@@ -382,10 +385,188 @@ include = [
 ]
 files = ["DESIGN.md", "tokens.css", "USAGE.md", "components.html", "components.manifest.json"]
 
+# -------------------------------------------------------------------- fonts
+# Brand design systems name their typefaces in tokens.css but never ship
+# font files, and most brand faces are proprietary. The kit therefore ships
+# open-licence (SIL OFL) web fonts from Fontsource (pinned npm versions,
+# latin + latin-ext subsets, woff2 only) under od/fonts/<id>/, and tells the
+# model which one to use instead of each brand face (od/design-systems/<brand>/FONTS.md).
+# `python3 fetch.py` downloads them into vendor/fonts/; sha512 integrity
+# is checked against the npm registry.
+#
+#   id        folder name under od/fonts/ (also the Fontsource package name)
+#   family    CSS font-family the @font-face rules declare
+#   package   npm package ("@fontsource-variable/…" preferred, "@fontsource/…" for static)
+#   version   pinned package version
+#   weights   static packages only: weights to ship (each with normal + italic)
+[[font]]
+id = "inter"
+family = "Inter Variable"
+package = "@fontsource-variable/inter"
+version = "5.3.0"
+
+[[font]]
+id = "inter-tight"
+family = "Inter Tight Variable"
+package = "@fontsource-variable/inter-tight"
+version = "5.3.0"
+
+[[font]]
+id = "geist"
+family = "Geist Variable"
+package = "@fontsource-variable/geist"
+version = "5.3.0"
+
+[[font]]
+id = "geist-mono"
+family = "Geist Mono Variable"
+package = "@fontsource-variable/geist-mono"
+version = "5.3.0"
+
+[[font]]
+id = "jetbrains-mono"
+family = "JetBrains Mono Variable"
+package = "@fontsource-variable/jetbrains-mono"
+version = "5.3.0"
+
+[[font]]
+id = "ibm-plex-sans"
+family = "IBM Plex Sans Variable"
+package = "@fontsource-variable/ibm-plex-sans"
+version = "5.3.0"
+
+[[font]]
+id = "ibm-plex-mono"
+family = "IBM Plex Mono"
+package = "@fontsource/ibm-plex-mono"
+version = "5.3.0"
+weights = [400, 500, 600]
+
+[[font]]
+id = "source-serif-4"
+family = "Source Serif 4 Variable"
+package = "@fontsource-variable/source-serif-4"
+version = "5.3.1"
+
+[[font]]
+id = "source-code-pro"
+family = "Source Code Pro Variable"
+package = "@fontsource-variable/source-code-pro"
+version = "5.3.1"
+
+[[font]]
+id = "mona-sans"
+family = "Mona Sans Variable"
+package = "@fontsource-variable/mona-sans"
+version = "5.3.0"
+
+[[font]]
+id = "figtree"
+family = "Figtree Variable"
+package = "@fontsource-variable/figtree"
+version = "5.3.0"
+
+[[font]]
+id = "nunito"
+family = "Nunito Variable"
+package = "@fontsource-variable/nunito"
+version = "5.3.0"
+
+[[font]]
+id = "oswald"
+family = "Oswald Variable"
+package = "@fontsource-variable/oswald"
+version = "5.3.0"
+
+[[font]]
+id = "archivo"
+family = "Archivo Variable"
+package = "@fontsource-variable/archivo"
+version = "5.3.0"
+
+[[font]]
+id = "playfair-display"
+family = "Playfair Display Variable"
+package = "@fontsource-variable/playfair-display"
+version = "5.3.0"
+
+[[font]]
+id = "space-grotesk"
+family = "Space Grotesk Variable"
+package = "@fontsource-variable/space-grotesk"
+version = "5.3.0"
+
+[[font]]
+id = "archivo-black"
+family = "Archivo Black"
+package = "@fontsource/archivo-black"
+version = "5.3.0"
+weights = [400]
+
+[[font]]
+id = "gelasio"
+family = "Gelasio Variable"
+package = "@fontsource-variable/gelasio"
+version = "5.3.0"
+
+# Brand face -> open substitute. Keys are matched case-insensitively against
+# the font-family names in each brand's tokens.css (--font-display/body/mono).
+# `why` is shown to the model and the student.
+[font_substitutes]
+"sohne-var"       = { font = "inter-tight", why = "Söhne (Klim, commercial) is a crisp grotesk; Inter Tight has similar proportions and tight display spacing." }
+"Söhne"           = { font = "inter-tight", why = "Söhne (Klim, commercial) is a crisp grotesk; Inter Tight has similar proportions and tight display spacing." }
+"Sohne"           = { font = "inter-tight", why = "Söhne (Klim, commercial) is a crisp grotesk; Inter Tight has similar proportions and tight display spacing." }
+"SourceCodePro"   = { font = "source-code-pro", why = "Same typeface, open licence (Adobe, OFL)." }
+"Source Code Pro" = { font = "source-code-pro", why = "Same typeface, open licence (Adobe, OFL)." }
+"Airbnb Cereal VF"  = { font = "figtree", why = "Cereal is a friendly geometric sans (proprietary); Figtree has the same round, open shapes." }
+"Airbnb Cereal App" = { font = "figtree", why = "Cereal is a friendly geometric sans (proprietary); Figtree has the same round, open shapes." }
+"Circular"          = { font = "figtree", why = "Circular (Lineto, commercial) is geometric; Figtree is the closest open match." }
+"SF Pro Display"  = { font = "inter-tight", why = "Apple's DESIGN.md recommends Inter Tight for display sizes (SF Pro is licensed for Apple platforms only)." }
+"SF Pro Text"     = { font = "inter", why = "Apple's DESIGN.md recommends Inter for text (SF Pro is licensed for Apple platforms only)." }
+"SF Mono"         = { font = "jetbrains-mono", why = "SF Mono is Apple-only; JetBrains Mono is an open monospace with similar clarity." }
+"SpotifyMixUITitle" = { font = "figtree", why = "Spotify's faces are customised Circular (proprietary); Figtree is the closest open geometric sans." }
+"SpotifyMixUI"      = { font = "figtree", why = "Spotify's faces are customised Circular (proprietary); Figtree is the closest open geometric sans." }
+"CircularSp"        = { font = "figtree", why = "Spotify's faces are customised Circular (proprietary); Figtree is the closest open geometric sans." }
+"Nike Futura ND"  = { font = "oswald", why = "Nike Futura ND is an exclusive condensed display face; Oswald is an open condensed sans for the same uppercase, tight-leading headlines. Keep Nike's 0.90 line-height and uppercase." }
+"Helvetica Now Display Medium" = { font = "archivo", why = "Helvetica Now (Monotype, commercial); Archivo is an open neo-grotesk in the same spirit." }
+"Helvetica Now Display"        = { font = "archivo", why = "Helvetica Now (Monotype, commercial); Archivo is an open neo-grotesk in the same spirit." }
+"Helvetica Now Text Medium"    = { font = "archivo", why = "Helvetica Now (Monotype, commercial); Archivo is an open neo-grotesk in the same spirit." }
+"Helvetica Now Text"           = { font = "archivo", why = "Helvetica Now (Monotype, commercial); Archivo is an open neo-grotesk in the same spirit." }
+"NeueHaasGrotesk" = { font = "inter-tight", why = "Neue Haas Grotesk (commercial) is a refined Helvetica; Inter Tight at light weights keeps the large, airy display headlines." }
+"Feather Bold"    = { font = "nunito", why = "Feather is Duolingo's custom rounded sans; Nunito is the open rounded sans closest to it (use weights 800–900)." }
+"DIN Round Pro"   = { font = "nunito", why = "DIN Round (commercial) is a rounded sans; Nunito is the closest open rounded face." }
+"Mona Sans"       = { font = "mona-sans", why = "Same typeface, open licence (GitHub, OFL)." }
+"NotionInter"     = { font = "inter", why = "NotionInter is a modified Inter; plain Inter is the open original." }
+"Inter Variable"  = { font = "inter", why = "Open licence; shipped so it loads everywhere instead of falling back to Arial." }
+"Inter"           = { font = "inter", why = "Open licence; shipped so it loads everywhere instead of falling back to Arial." }
+"Berkeley Mono"   = { font = "jetbrains-mono", why = "Berkeley Mono (commercial); JetBrains Mono is an open monospace of similar character." }
+"IBM Plex Sans"   = { font = "ibm-plex-sans", why = "Same typeface, open licence (IBM, OFL)." }
+"IBM Plex Mono"   = { font = "ibm-plex-mono", why = "Same typeface, open licence (IBM, OFL)." }
+"Geist"           = { font = "geist", why = "Same typeface, open licence (Vercel, OFL)." }
+"Geist Sans"      = { font = "geist", why = "Same typeface, open licence (Vercel, OFL)." }
+"Geist Mono"      = { font = "geist-mono", why = "Same typeface, open licence (Vercel, OFL)." }
+"JetBrains Mono"  = { font = "jetbrains-mono", why = "Same typeface, open licence (OFL)." }
+"Source Serif Pro" = { font = "source-serif-4", why = "Source Serif 4 is the current open release of Source Serif Pro (Adobe, OFL)." }
+"Charter"         = { font = "gelasio", why = "Charter is a system font on Apple devices only; Gelasio is an open serif with matching metrics for the same calm print feel." }
+"Georgia"         = { font = "gelasio", why = "Georgia is a Windows/macOS system font, missing on Linux previews; Gelasio is metric-compatible with it." }
+
 # ------------------------------------------------------------------- craft
 [craft]
 # "*" ships every craft/*.md file (they are small and brand-agnostic).
 include = ["*"]
+
+# Companion files whose web-font @imports are replaced by local font.css
+# imports (CDN font requests break offline previews and leak visitor IPs).
+# Each entry: file inside the companion -> family name -> shipped font id.
+# Families without an entry (here the CJK Noto faces) fall back to system fonts.
+[companion_fonts."html-ppt"]
+file = "assets/fonts.css"
+"Inter" = "inter"
+"JetBrains Mono" = "jetbrains-mono"
+"Playfair Display" = "playfair-display"
+"Space Grotesk" = "space-grotesk"
+"IBM Plex Mono" = "ibm-plex-mono"
+"Archivo Black" = "archivo-black"
 
 # Supporting folders shipped with companions; per-folder excludes.
 [companion_excludes]

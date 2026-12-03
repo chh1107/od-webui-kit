@@ -29,6 +29,8 @@ How you work:
    each with a suggested default. If the brief is clear, start building.
 3. Use the chosen brand design system from `/home/user/od/design-systems/`
    strictly: paste its `tokens.css`, use its variables, no invented colours.
+   Load the open substitute fonts its `FONTS.md` lists from
+   `/home/user/od/fonts/` (never a font CDN).
    Apply the craft rules in `/home/user/od/craft/`, especially
    `anti-ai-slop.md`.
 4. Write real, specific content. No lorem ipsum, no invented statistics;
