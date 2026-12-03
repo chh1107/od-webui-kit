@@ -4,8 +4,9 @@ Packages a curated subset of [Open Design](https://github.com/nexu-io/open-desig
 (skills, design templates, brand design systems, craft rules and the deck
 framework) for an [Open WebUI](https://openwebui.com) +
 [Open Terminal](https://github.com/open-webui/open-terminal) classroom. Students
-prototype digital designs in a chat, and the AI builds real HTML in their
-sandboxed terminal.
+work through a design project in a chat (framing, ideation, concept
+selection, sketching, prototyping, testing, pitch) while the AI builds real
+HTML in their sandboxed terminal.
 
 Open Design's skills are portable `SKILL.md` folders, but much of their
 quality comes from the Open Design daemon. The daemon injects the chosen
@@ -23,6 +24,11 @@ for Open WebUI:
   TypeScript, so it doesn't drift.
 - **A catalog** (`~/od/CATALOG.md`) lists all skills and brands for the
   model and for students.
+- **A studio map** (`~/od/STUDIO-MAP.md`) describes the eight phases
+  (frame → ideate → select → sharpen → sketch → prototype → test → pitch),
+  what each leaves behind, which skills help, and what the studio can't
+  do. The agent answers "what can you do?" from it, and **slash commands**
+  with input forms (`dist/openwebui/prompts.json`) start each phase.
 
 ## Quick start
 
@@ -51,17 +57,19 @@ German).
 
 ## What's included (default curation)
 
-- **46 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
+- **49 skills**: web pages (landing, pricing, waitlist, FAQ, blog, docs),
   dashboards, mobile screens and flows, four wireframe styles, marketing
   (email, social carousel, e-guide), business documents (PRD, OKRs, finance
   report, DCF, meeting notes, onboarding plan, invoice, data report), six
   deck types, research and review skills, plus the two studio skills.
-- **Third-party skills** (pinned, MIT): `od-brainstorming` (obra/superpowers),
-  `od-copywriting` and `od-marketing-psychology` (coreyhaines31/marketingskills),
-  and `od-design-audit`, a hand-written audit skill built on the checklist,
-  scoring and hard rules extracted from gstack's `design-review`
-  (garrytan/gstack). Open Design lists the first three only as stubs that
-  link to these repositories.
+- **Third-party skills** (pinned): `od-brainstorming` (obra/superpowers, MIT),
+  `od-copywriting`, `od-marketing-psychology` and `od-customer-research`
+  (coreyhaines31/marketingskills, MIT).
+- **Hand-written process skills:** `od-ideation` (HMW check, structured
+  ideation methods, concept selection; uses the methods catalog and
+  insight tools from smixs/creative-director-skill, CC BY 4.0),
+  `od-test-plan` (user tests with real people), and `od-design-audit`
+  (checklist, scoring and hard rules from gstack's `design-review`, MIT).
 - **19 design systems**: neutral starters, well-known brands (Stripe,
   Notion, Airbnb, Apple, Duolingo, …) and `kami`.
 - **All craft rules**, the deck skeleton and the deck framework rules.
@@ -89,7 +97,7 @@ odkit/
   rewrite.py         SKILL.md adaptation (runtime notes, path rewrites, descriptions)
   deckframework.py   evaluates the deck framework TypeScript constants
   package.py         terminal tree, catalog, Open WebUI zip, manifest
-glue/                hand-written studio skills and model system prompt
+glue/                hand-written skills, system prompt, AGENTS.md, slash commands (prompts.toml)
 deploy/              Open Terminal image with the kit baked in
 docs/                design notes, maintainer guide, teacher setup, student guide
 tests/               unit tests + end-to-end build checks
@@ -103,6 +111,7 @@ dist/
 │   ├── .agents/skills/od-*/      skills (Open Terminal lists these automatically)
 │   └── od/
 │       ├── CATALOG.md
+│       ├── STUDIO-MAP.md         phases, outputs, skills, limits
 │       ├── design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md,components.*}
 │       ├── fonts/<id>/           open web fonts: font.css + woff2 + OFL LICENSE
 │       ├── craft/*.md
@@ -112,6 +121,7 @@ dist/
 │       └── companions/html-ppt/  shared runtime for the html-ppt decks
 ├── openwebui/
 │   ├── od-skills.zip             Workspace → Skills → Import (optional)
+│   ├── prompts.json              Workspace → Prompts → Import JSON (slash commands)
 │   └── system-prompt.md
 └── build-manifest.json           source commit, contents, warnings
 ```
@@ -120,6 +130,7 @@ dist/
 
 Apache-2.0 (see `LICENSE`, `NOTICE`). Packaged content belongs to the Open
 Design contributors and, for some bundles, to their upstream authors
-(marketingskills, superpowers and gstack are MIT; fonts are SIL OFL); their
+(marketingskills, superpowers and gstack are MIT; creative-director is
+CC BY 4.0; fonts are SIL OFL); their
 licence files ship with the bundles, in `od/licenses/` and in each
 `od/fonts/<id>/`.

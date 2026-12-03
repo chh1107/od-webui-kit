@@ -1,25 +1,61 @@
 # Design Studio: student guide
 
-You describe a digital product idea in the chat. The AI designer builds a
-clickable HTML prototype in your own sandbox, and you improve it together
-by giving feedback.
+The Design Studio is an AI design partner with its own workspace (a
+terminal sandbox). It helps you through a whole innovation project: from
+your challenge and How-Might-We question, through ideas and a chosen
+concept, to a clickable prototype, a user test and a pitch. Every step
+leaves a file in your project folder, and the next step builds on it.
 
 ## Getting started
 
 1. In Open WebUI, start a new chat with the **Design Studio** model.
 2. Select the design terminal: cloud icon in the chat input → **Machines**.
-3. Describe what you want. The more concrete, the better:
+3. Type **`/od-studio-tour`** (or ask "What can you do for me?"). The studio
+   explains its phases and looks at what you already have.
+4. Work phase by phase. Type `/` to see the `od-…` commands: each one opens
+   a small form, so you don't have to write long prompts.
 
-   > Landing page for **GreenCommute**, an app that rewards students for
-   > cycling to campus. Audience: students aged 18–25. Goal: sign up for
-   > the beta. Style like **Duolingo**. Sections: hero, how it works,
-   > rewards, FAQ, sign-up.
+## Your project, step by step
 
-4. Answer the AI's short questions, or say "just build it".
-5. Open the result: terminal panel → **Browser** tab → **Ports** →
-   **8080** → your project folder. Reload after every change.
+| # | Phase | What you do with the studio | Command | Your file |
+|---|---|---|---|---|
+| 1 | **Frame the challenge** | Company → product or service → the customer's job to be done → a How-Might-We (HMW) question. The studio checks your job statement and HMW and offers broader and narrower versions; you choose. | `/od-hmw-check` | `brief.md` |
+| 2 | **Ideate** | Generate 15–30 ideas with 2–3 structured methods (Crazy 8s, SCAMPER, reverse brainstorming, analogies, …). You give ideas first, the studio adds more. No judging yet. | `/od-ideate` | `ideas.md` |
+| 3 | **Select a concept** | Cluster the ideas, vote, rate the shortlist on desirability, feasibility and viability, check the riskiest assumptions, pick 1–2 concepts. | `/od-select` | `concepts.md` |
+| 4 | **Sharpen the concept** | Turn the concept into a build brief: value proposition, headline, scope. | `/od-sharpen` | `concept-brief.md` |
+| 5 | **Sketch** | Low-fidelity wireframes and user flows. | `/od-prototype` (wireframe) | `wireframe.html` |
+| 6 | **Prototype** | A clickable prototype in a brand style, including empty, loading and error states. | `/od-prototype` | `index.html` |
+| 7 | **Test and improve** | A graded design audit; a plan for testing with 3–5 real people; the analysis of your notes. | `/od-audit`, `/od-test-plan`, `/od-findings` | `design-audit.md`, `test-plan.md`, `findings.html` |
+| 8 | **Pitch** | A pitch deck that tells your project's story from challenge to test results. | `/od-pitch` | `deck.html` |
 
-## What you can build
+You can start at any phase, and you can always ask **"What's next?"**.
+
+### Worked example
+
+> **Framing (done in class):** Deutsche Bahn → regional commuter trains →
+> job: *"When my train is delayed, I want to know quickly whether I'll
+> still make my connection, so I can decide whether to wait or reorganise
+> my day."* → HMW: *"How might we make delays feel manageable for daily
+> commuters?"*
+
+1. `/od-hmw-check` → the studio suggests a broader ("…make commuting by
+   train feel reliable?") and a narrower version ("…help commuters decide
+   within one minute whether to wait or reroute?"). You keep the medium
+   one. `brief.md` is saved.
+2. `/od-ideate` with *Crazy 8s* and *reverse brainstorming* → 24 ideas, for
+   example "connection guarantee with a taxi voucher", "delay buddy chat
+   with other passengers", "reverse: make delays as stressful as
+   possible → no information at all → idea: a calm, honest countdown".
+3. `/od-select` → clusters and ratings; you pick "connection guarantee".
+4. `/od-sharpen` → value proposition and headline in `concept-brief.md`.
+5. `/od-prototype` → first a wireframe of the app flow, then a clickable
+   prototype in the `default` style.
+6. `/od-test-plan` → tasks like "Your train is 12 minutes late, find out
+   whether you'll make your connection." You test with five commuters,
+   then paste your notes into `/od-findings`.
+7. `/od-pitch` → a 5-minute deck for the company's management.
+
+## What else you can make
 
 | You want… | Say something like… |
 |---|---|
@@ -29,11 +65,21 @@ by giving feedback.
 | Dashboard | "dashboard", "social media dashboard", "kanban board", "OKR page" |
 | Presentation | "pitch deck", "product launch deck", "weekly update", "pitch book" |
 | Business document | "PRD / product spec", "finance report", "DCF valuation", "meeting notes", "invoice", "onboarding plan" |
-| Research & review | "decision room from my interview notes", "critique my page", "audit my design", "design contract from these references" |
-| Ideas & copy | "help me sharpen my idea" (brainstorming), "write the landing page copy", "which psychology principles fit my pricing?" |
+| Customer insight | "what do customers really say about this product?" (paste reviews or interview notes), "help me plan customer interviews" |
+| Copy & persuasion | "write the landing page copy", "which psychology principles fit my pricing?" |
 
-The full list is in `~/od/CATALOG.md` in your terminal. Ask "show me the
-catalog".
+The process map is in `~/od/STUDIO-MAP.md` and the full list of templates
+and styles in `~/od/CATALOG.md`.
+
+## What the studio can't do
+
+- No live backend, logins or real form submissions: prototypes simulate
+  them.
+- No AI image generation: visuals are built in code, with placeholders, or
+  from images you upload.
+- No real users: it prepares your test and analyses your notes, but you
+  run the sessions.
+- No invented facts: numbers without a source are marked as examples.
 
 ## Styles (design systems)
 
@@ -85,26 +131,64 @@ reference website.
 
 # Design Studio: Kurzanleitung (Deutsch)
 
-Du beschreibst im Chat eine digitale Produktidee. Die KI baut in deiner
-eigenen Sandbox einen klickbaren HTML-Prototyp, den ihr gemeinsam durch
-Feedback verbessert.
-
 ## Los geht's
+
+Das Design Studio ist ein KI-Designpartner mit eigenem Arbeitsbereich
+(einer Terminal-Sandbox). Es begleitet dich durch ein ganzes
+Innovationsprojekt: von der Aufgabenstellung und deiner
+How-Might-We-Frage über Ideen und ein ausgewähltes Konzept bis zum
+klickbaren Prototyp, einem Nutzertest und dem Pitch. Jeder Schritt legt
+eine Datei in deinem Projektordner ab, auf der der nächste aufbaut.
 
 1. Starte in Open WebUI einen neuen Chat mit dem Modell **Design Studio**.
 2. Wähle das Design-Terminal aus: Wolken-Symbol im Eingabefeld → **Machines**.
-3. Beschreibe möglichst konkret, was du brauchst:
+3. Tippe **`/od-studio-tour`** (oder frag „Was kannst du für mich tun?“) und
+   wähle „Deutsch“. Das Studio erklärt seine Phasen und schaut, was du
+   schon hast.
+4. Arbeite Phase für Phase. Mit `/` siehst du die `od-…`-Befehle; jeder
+   öffnet ein kleines Formular, lange Prompts sind nicht nötig.
 
-   > Landingpage für **GreenCommute**, eine App, die Studierende fürs
-   > Radfahren zum Campus belohnt. Zielgruppe: Studierende von 18 bis 25.
-   > Ziel: Anmeldung zur Beta. Stil wie **Duolingo**. Abschnitte: Hero,
-   > So funktioniert's, Prämien, FAQ, Anmeldung.
+## Dein Projekt Schritt für Schritt
 
-4. Beantworte die kurzen Rückfragen oder sag „Bau einfach los".
-5. Ergebnis öffnen: Terminal-Bereich → Tab **Browser** → **Ports** →
-   **8080** → dein Projektordner. Nach jeder Änderung neu laden.
+| # | Phase | Was du mit dem Studio machst | Befehl | Deine Datei |
+|---|---|---|---|---|
+| 1 | **Aufgabe schärfen** | Unternehmen → Produkt oder Service → Job to be done der Kundschaft → How-Might-We-Frage (HMW). Das Studio prüft Job und HMW und bietet weitere und engere Fassungen an; du entscheidest. | `/od-hmw-check` | `brief.md` |
+| 2 | **Ideen finden** | 15–30 Ideen mit 2–3 strukturierten Methoden (Crazy 8s, SCAMPER, Umkehr-Brainstorming, Analogien, …). Du lieferst zuerst Ideen, das Studio ergänzt. Noch nicht bewerten. | `/od-ideate` | `ideas.md` |
+| 3 | **Konzept auswählen** | Ideen clustern, abstimmen, die Auswahl nach Erwünschtheit, Machbarkeit und Wirtschaftlichkeit bewerten, riskanteste Annahmen prüfen, 1–2 Konzepte wählen. | `/od-select` | `concepts.md` |
+| 4 | **Konzept ausarbeiten** | Das Konzept wird zum Bau-Briefing: Nutzenversprechen, Headline, Umfang. | `/od-sharpen` | `concept-brief.md` |
+| 5 | **Skizzieren** | Wireframes und Nutzerflüsse mit geringer Detailtiefe. | `/od-prototype` (Wireframe) | `wireframe.html` |
+| 6 | **Prototyp** | Ein klickbarer Prototyp im Markenstil, inklusive Leer-, Lade- und Fehlerzuständen. | `/od-prototype` | `index.html` |
+| 7 | **Testen und verbessern** | Ein Design-Audit mit Noten; ein Plan für einen Test mit 3–5 echten Personen; die Auswertung deiner Notizen. | `/od-audit`, `/od-test-plan`, `/od-findings` | `design-audit.md`, `test-plan.md`, `findings.html` |
+| 8 | **Pitch** | Ein Pitch-Deck, das die Geschichte deines Projekts von der Aufgabe bis zu den Testergebnissen erzählt. | `/od-pitch` | `deck.html` |
 
-## Was du bauen kannst
+Du kannst in jeder Phase einsteigen und jederzeit fragen: **„Wie geht es weiter?“**
+
+### Beispiel
+
+> **Aufgabe (im Kurs erarbeitet):** Deutsche Bahn → Regionalverkehr für
+> Pendelnde → Job: *„Wenn mein Zug Verspätung hat, will ich schnell
+> wissen, ob ich meinen Anschluss noch schaffe, damit ich entscheiden
+> kann, ob ich warte oder meinen Tag umplane.“* → HMW: *„Wie könnten wir
+> Verspätungen für tägliche Pendelnde beherrschbar machen?“*
+
+1. `/od-hmw-check` → das Studio schlägt eine weitere („…Bahnpendeln
+   verlässlich wirken lassen?“) und eine engere Fassung vor („…Pendelnden
+   helfen, in einer Minute zu entscheiden, ob sie warten oder umsteigen?“).
+   Du bleibst bei der mittleren; `brief.md` wird gespeichert.
+2. `/od-ideate` mit *Crazy 8s* und *Umkehr-Brainstorming* → 24 Ideen, etwa
+   „Anschlussgarantie mit Taxigutschein“, „Verspätungs-Chat mit
+   Mitreisenden“, „Umkehrung: Verspätungen maximal stressig machen →
+   keinerlei Information → Idee: ein ruhiger, ehrlicher Countdown“.
+3. `/od-select` → Cluster und Bewertung; du wählst „Anschlussgarantie“.
+4. `/od-sharpen` → Nutzenversprechen und Headline in `concept-brief.md`.
+5. `/od-prototype` → erst ein Wireframe des App-Ablaufs, dann ein
+   klickbarer Prototyp im Stil `default`.
+6. `/od-test-plan` → Aufgaben wie „Dein Zug hat 12 Minuten Verspätung,
+   finde heraus, ob du deinen Anschluss schaffst.“ Du testest mit fünf
+   Pendelnden und gibst deine Notizen in `/od-findings` ein.
+7. `/od-pitch` → ein 5-Minuten-Deck für die Geschäftsführung.
+
+## Was du außerdem bauen kannst
 
 | Du willst … | Sag zum Beispiel … |
 |---|---|
@@ -114,10 +198,21 @@ Feedback verbessert.
 | Dashboard | „Dashboard", „Social-Media-Dashboard", „Kanban-Board", „OKR-Seite" |
 | Präsentation | „Pitch-Deck", „Produktlaunch-Deck", „Weekly Update", „Pitchbook" |
 | Geschäftsdokument | „PRD / Produktspezifikation", „Finanzbericht", „DCF-Bewertung", „Protokoll", „Rechnung", „Onboarding-Plan" |
-| Recherche & Review | „Entscheidungsraum aus meinen Interviewnotizen", „Bewerte meine Seite", „Design-Audit meiner Seite", „Designvertrag aus diesen Referenzen" |
-| Ideen & Texte | „Hilf mir, meine Idee zu schärfen" (Brainstorming), „Schreib die Texte für meine Landingpage", „Welche Psychologie-Prinzipien passen zu meiner Preisgestaltung?" |
+| Kundenverständnis | „Was sagen Kund:innen wirklich über dieses Produkt?" (Bewertungen oder Interviewnotizen einfügen), „Hilf mir, Interviews zu planen" |
+| Texte & Überzeugung | „Schreib die Texte für meine Landingpage", „Welche Psychologie-Prinzipien passen zu meiner Preisgestaltung?" |
 
-Die vollständige Liste steht in `~/od/CATALOG.md`. Frag einfach „Zeig mir den Katalog".
+Die Prozesslandkarte steht in `~/od/STUDIO-MAP.md`, alle Vorlagen und
+Stile in `~/od/CATALOG.md`.
+
+## Was das Studio nicht kann
+
+- Kein echtes Backend, kein Login, keine echten Formularversand-Funktionen:
+  Prototypen simulieren das.
+- Keine KI-Bildgenerierung: Visuals entstehen im Code, mit Platzhaltern
+  oder aus Bildern, die du hochlädst.
+- Keine echten Testpersonen: das Studio bereitet deinen Test vor und wertet
+  deine Notizen aus, die Sitzungen führst du selbst.
+- Keine erfundenen Fakten: Zahlen ohne Quelle werden als Beispiel markiert.
 
 ## Stile (Designsysteme)
 

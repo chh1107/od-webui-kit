@@ -67,6 +67,7 @@ Copying only the skill folders drops all of this:
 | Discovery, designer charter, self-critique | Hand-written skill `od-design-studio` (plus `od-design-studio-de`): clarify → pick a template and brand → read craft rules → build → preview → self-check → refine. It condenses Open Design's slim charter and anti-slop rules. |
 | Standing instructions on every turn | `glue/system-prompt.md` for a "Design Studio" model, and `~/AGENTS.md`, which Open WebUI adds to every chat on a terminal. |
 | Catalog / picker UI | Generated `~/od/CATALOG.md`: every skill, brand, craft file, font and framework. |
+| Home screen with creation tabs | Generated `~/od/STUDIO-MAP.md` (process phases) plus slash commands with forms and model starter chips (§9). |
 | (not done by Open Design either) Brand fonts | Open-licence substitutes shipped in `~/od/fonts/`, mapped per brand in generated `FONTS.md` (§6.10). |
 
 What students still don't get: comment mode and the Tweaks panel (they
@@ -76,7 +77,8 @@ picker UI, automatic artifact linting, and media generation.
 ## 5. Curation decisions
 
 The default `curation.toml` ships 40 Open Design bundles, 19 design
-systems, all craft rules, 3 third-party skills and 3 hand-written skills.
+systems, 18 open fonts, all craft rules, 4 third-party skills and 5
+hand-written skills (studio EN/DE, ideation, test plan, design audit).
 
 **Included:** what business students prototype: landing, pricing, waitlist,
 FAQ, blog and docs pages; dashboards; mobile screens and flows; four
@@ -286,7 +288,7 @@ Google Fonts links in their own `example.html` previews or seed templates
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 54 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 59 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
@@ -312,15 +314,17 @@ doesn't ship (`typographic-rhythm`, `pixel-discipline`), and
 
 ## 8. Third-party skills
 
-Open Design lists `copywriting`, `marketing-psychology`, `brainstorming`
-and `design-review` only as stubs. The real skills live in three
-MIT-licensed repositories:
+Open Design lists `copywriting`, `marketing-psychology`, `brainstorming`,
+`design-review` and `creative-director` only as stubs. The real skills
+live in four repositories:
 
 | Skill | Upstream | Portability | Kit treatment |
 |---|---|---|---|
 | copywriting | coreyhaines31/marketingskills `skills/copywriting/` (SKILL.md + 3 references) | no dependencies | shipped as `od-copywriting`; notes redirect product context to the project folder and handle sibling skills that aren't shipped |
 | marketing-psychology | same repo, `skills/marketing-psychology/` | no dependencies | shipped as `od-marketing-psychology`, plus a teaching/ethics note |
 | brainstorming | obra/superpowers `skills/brainstorming/` | hands off to `superpowers:writing-plans`, launches a reviewer sub-agent, commits the design doc to git, optional Node.js "visual companion" | shipped as `od-brainstorming`: doc goes to `projects/<slug>/brief.md` without git, hands over to `od-design-studio`, the model reviews the brief itself, visual companion replaced by quick wireframes |
+| customer-research | coreyhaines31/marketingskills `skills/customer-research/` | no dependencies | shipped as `od-customer-research`; notes point it at `brief.md` and `research.md` and forbid invented quotes |
+| creative-director | smixs/creative-director-skill (CC BY 4.0) | ad-campaign scoring, 2.8 MB campaign library, Obsidian-style links | not shipped as a skill; three reference files extracted for `od-ideation` (§9) |
 | design-review | garrytan/gstack `design-review/` (78 KB) | needs gstack's binaries, Bun scripts, a headless browser or the Aside app, git and Claude Code tool names throughout | not portable; its checklist, scoring, hard rules, critique format and motion table are extracted verbatim into `~/od/references/gstack/`, and the hand-written `od-design-audit` applies them by reading the HTML/CSS source |
 
 Each upstream is pinned to one commit (`[[upstream]]`) and fetched by
@@ -334,3 +338,60 @@ Licences: each upstream skill folder ships the upstream `LICENSE`; all
 three licence texts are also copied to `~/od/licenses/`; `NOTICE` lists the
 sources, including gstack's note that parts of its material derive from
 impeccable (Apache-2.0).
+
+## 9. The studio as a process, not a template list
+
+**Observation from the live test:** asked "what can you do besides
+prototypes?", the agent improvised an "innovation desk" answer from the
+skill catalog. The content was mostly right, including its honest limits
+and an edge-states tip, but it was grouped by output type, had a few
+wrong numbers, and knew nothing about the course's process. A different
+chat could have answered differently.
+
+**Course workflow it has to fit:** students pick a company, focus on one
+product or service from a jobs-to-be-done perspective, and write a
+How-Might-We question as their design brief; the next step is ideation.
+That is a standard design-thinking sequence, but the kit had no skill for
+generating many ideas (`od-brainstorming` narrows one idea into a build
+brief) and none for testing with real users.
+
+**Decisions:**
+
+- **One phase map, generated.** `[[phase]]` entries in `curation.toml`
+  define eight phases: frame → ideate → select → sharpen → sketch →
+  prototype → test → pitch. Each has a goal, the file it leaves behind,
+  the files it builds on and example requests. Every bundle and glue
+  skill names its phase(s); the build refuses unknown phases and writes
+  `~/od/STUDIO-MAP.md` with phases, skills, example requests and the
+  studio's limits. The agent is told to answer "what can you do?" from
+  that file, so the answer is consistent and only names shipped skills.
+- **Files as the thread.** `brief.md` → `ideas.md` → `concepts.md` →
+  `concept-brief.md` → `wireframe.html` → `index.html` →
+  `test-plan.md`/`findings.html` → `deck.html`. The studio detects a
+  student's phase from these files and suggests the next step. They are
+  also the natural hand-ins.
+- **Ideation skill written for products and services.** creative-director
+  (smixs, CC BY 4.0) has a strong methods catalog (20 methods), a method
+  selection matrix and insight tools (JTBD layers, tensions, HMW at three
+  levels, abstraction laddering, assumption mapping), but its scoring is
+  calibrated on Cannes advertising awards and it depends on a 2.8 MB
+  campaign library. The kit extracts the three reference files unchanged
+  (with credit) and adds a hand-written `od-ideation` that replaces the ad
+  routing table with one for products and services and the award scoring
+  with desirability, feasibility and viability. It asks the student for
+  ideas first and tags authorship, because this is graded class work.
+- **Customer research and testing.** `od-customer-research`
+  (marketingskills, MIT) covers JTBD extraction, interviews, surveys and
+  personas; the hand-written `od-test-plan` covers prototype tests with
+  real people (tasks, neutral script, consent, observation sheet, severity
+  scale) and the analysis of the student's notes, without inventing
+  results.
+- **Visible entry points in Open WebUI.** `glue/prompts.toml` becomes
+  `dist/openwebui/prompts.json`: ten slash commands, one or more per
+  phase, each with a form (Open WebUI's `{{name | type:…}}` prompt
+  variables) and naming the skill to load, so they work on any model. The
+  teacher guide adds starter chips on the model. The student guide has a
+  phase table and a worked example (in English and German).
+- **No course state in the build.** A "current phase" setting was
+  considered and left out: the studio infers the phase from the student's
+  files, and the teacher steers the class, not the kit.

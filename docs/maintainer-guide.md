@@ -55,8 +55,10 @@ image additionally needs Docker.
    if `home` differs). A `[[glue]]` entry's `requires` paths must exist in
    the build output or the skill is skipped with a warning. Also ship
    `glue/system-prompt.md` → `openwebui/` and `glue/AGENTS.md` → `od/`.
-10. **Catalog and metadata:** `od/CATALOG.md`, `od/VERSION`,
-   `openwebui/od-skills.zip`, `build-manifest.json`.
+10. **Catalog and metadata:** `od/CATALOG.md`, `od/STUDIO-MAP.md` (from
+   `[[phase]]` and each skill's `phase`), `od/VERSION`,
+   `openwebui/od-skills.zip`, `openwebui/prompts.json` (from
+   `glue/prompts.toml`), `build-manifest.json`.
 
 ## What the rewriter does
 
@@ -180,6 +182,30 @@ dependent glue skill is skipped until `start`/`end` are updated.
 compare the generated tree with the previous one (keep the old `dist/`
 aside and run `diff -r old-dist/terminal dist/terminal`).
 
+### Phases and the studio map
+
+- `[[phase]]` entries (`id`, `title`, `goal`, `output`, `builds_on`,
+  `asks`) define the process; their order is the order in
+  `STUDIO-MAP.md`.
+- Every `[[bundle]]` needs `phase` (one id or a list); `[[glue]]` entries
+  may set `phase` too (`"*"` = across all phases). Unknown or missing
+  phases fail the config load.
+- To rename or reorder phases, edit `[[phase]]` and update
+  `glue/od-design-studio*/SKILL.md` (step 0 names the sequence),
+  `glue/prompts.toml` (`phase` fields), and the phase tables in the
+  student and teacher guides.
+- The "cannot do" list is `STUDIO_LIMITS` in `odkit/package.py`.
+
+### Slash commands
+
+`glue/prompts.toml` → `dist/openwebui/prompts.json`. Each `[[prompt]]` has
+`command` (letters, digits, `-`, `_`; kit commands start with `od-`),
+`name`, `phase` and `content`. Form fields use Open WebUI's syntax
+`{{name | type:property=value:required}}`; `select` needs
+`options=[…]` as a JSON list and a `default` that is one of the options.
+Name the skill the prompt needs in backticks: the build test checks that
+every named `od-*` skill exists.
+
 ### Fonts
 
 - **Add a brand** whose tokens name a new non-system face: the build warns
@@ -220,9 +246,9 @@ ending in a period).
 |---|---|---|
 | `tests/test_frontmatter.py` | YAML subset parser | nothing |
 | `tests/test_rewrite.py` | descriptions, runtime notes, body rewrites, upstream profile, custom home | nothing |
-| `tests/test_curation.py` | config validation, section extraction | nothing |
+| `tests/test_curation.py` | config validation (bundles, upstreams, extracts, phases), section extraction | nothing |
 | `tests/test_fonts.py` | brand → substitute mapping, `FONTS.md`, subset filtering, integrity check, font config validation | nothing |
-| `tests/test_build.py` | deck framework extraction and a full build: Open WebUI limits, Open Terminal parser parity, referenced paths exist, no `/home/user` in shell commands, no dangling links, ZIP layout, companions, upstream skills, extracts, fonts shipped and mapped, no font CDN in kit files, manifest | Open Design checkout (`OD_SOURCE`); upstream tests skip without `fetch.py` |
+| `tests/test_build.py` | deck framework extraction and a full build: studio map (all phases, only built skills, no unphased skill), prompts.json (commands, named skills exist, field types), Open WebUI limits, Open Terminal parser parity, referenced paths exist, no `/home/user` in shell commands, no dangling links, ZIP layout, companions, upstream skills, extracts, fonts shipped and mapped, no font CDN in kit files, manifest | Open Design checkout (`OD_SOURCE`); upstream tests skip without `fetch.py` |
 
 Build-level tests skip automatically when no Open Design checkout is found.
 

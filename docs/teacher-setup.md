@@ -43,6 +43,7 @@ Output:
 | `dist/terminal/` | goes into each student sandbox (`.agents/skills/` + `od/`) |
 | `dist/openwebui/od-skills.zip` | import into Workspace → Skills (option C) |
 | `dist/openwebui/system-prompt.md` | optional model system prompt |
+| `dist/openwebui/prompts.json` | slash commands with input forms, one per studio phase (step 3b) |
 | `dist/build-manifest.json` | what was packaged, from which Open Design commit, warnings |
 
 To change the selection (skills, brands), edit `curation.toml` and
@@ -139,31 +140,108 @@ Workspace → Models → **New model**:
   chat input (Machines). Restrict the connection's **Access** to the class
   group in Settings → Integrations.
 - **Access:** share with your class group.
+- **Prompts (starter chips):** in the model's **Prompts** row choose
+  *Customize* and add, for example: "What can you do for me?", "Check my
+  HMW question", "Let's brainstorm ideas for my HMW", "Help me pick the
+  best idea", "Build a clickable prototype of my concept", "Audit my
+  design". They show up on every new chat. Use the globe selector to add
+  German versions ("Was kannst du für mich tun?", "Prüf meine HMW-Frage",
+  …).
+- **Model Defaults (optional):** setting these chips once in Settings →
+  Models → *Model Defaults* shows them for all models.
 
 Optional admin settings (Settings → General):
 
 - Raise **Skill Read Limit** to 40000 so long skills (ib-pitch-book,
   research-decision-room, marketing-psychology) load in one read.
 
+## 3b. Import the slash commands
+
+Workspace → Prompts → **Import JSON** → `dist/openwebui/prompts.json`
+(needs the *Import Prompts* permission; admins always have it). This adds
+ten commands, each opening a small form:
+
+| Command | Phase | Form fields |
+|---|---|---|
+| `/od-studio-tour` | any | language |
+| `/od-hmw-check` | Frame | company, product, customer, job, HMW, project folder |
+| `/od-ideate` | Ideate | project, method, team size, number of ideas |
+| `/od-select` | Select | project |
+| `/od-sharpen` | Sharpen | project, concept |
+| `/od-prototype` | Sketch, Prototype | project, fidelity, format, style |
+| `/od-audit` | Test | project, file |
+| `/od-test-plan` | Test | project, participants, who |
+| `/od-findings` | Test | project, notes |
+| `/od-pitch` | Pitch | project, deck type, length, audience |
+
+Imported prompts are private to you. Set each one's **Access** to your
+class group (⋯ → Access), or make them public. Re-importing skips commands
+that already exist; to update, delete the old ones first or edit them in
+place. The commands name the skill they need, so they also work on a model
+without the system prompt.
+
 ## 4. Smoke test (5 minutes)
 
 As a student account, in a new chat with the Design Studio model:
 
 1. `Check that the design kit is installed.` The model should run the
-   verification from `od-design-studio` and report 40+ `od-*` skills.
+   verification from `od-design-studio` and report 45+ `od-*` skills.
 2. `Make a landing page for a campus bike-sharing startup, Stripe style.`
    Expected: at most a few clarifying questions, then
    `/home/user/projects/<slug>/index.html` is written and a server on port
    8080 is started.
 3. Open the terminal's **Browser** tab → **Ports** → **8080** → the
    project folder. The page should render with Stripe's colours and
-   typography.
+   open substitute fonts; the reply should mention "Söhne → Inter Tight".
 4. `Make the hero darker and add a FAQ.` Only those parts should change.
 5. `Turn this into a 6-slide pitch deck.` A deck should appear with arrow
    key navigation; print-to-PDF should give one page per slide.
+6. New chat: `/od-studio-tour`. The answer should list the eight phases
+   with an example each and the limits, not a list of skill names.
+7. `/od-hmw-check` with a test company and HMW: `brief.md` is written, with
+   broad / medium / narrow HMW versions. Then `/od-ideate` should ask for
+   *your* ideas before adding its own.
 
 If step 1 fails, check that `/home/user/od/CATALOG.md` exists inside the
 terminal (`ls -la ~/od ~/.agents/skills | head`).
+
+## Running a course with the studio
+
+The studio follows eight phases (`~/od/STUDIO-MAP.md`, generated from
+`[[phase]]` in `curation.toml`): **frame → ideate → select → sharpen →
+sketch → prototype → test → pitch**. Each phase leaves one file in the
+student's project folder, which makes progress visible and gives natural
+hand-ins.
+
+| Phase | Typical session | Good hand-in | What to look for |
+|---|---|---|---|
+| Frame | company, product, job to be done, HMW | `brief.md` | job written from the customer's view; HMW neither a business goal nor a solution |
+| Ideate | one session, methods in pairs or teams | `ideas.md` | volume (15–30), variety of methods, the student's own ideas tagged `[S]` |
+| Select | short, can follow ideation | `concepts.md` | reasoned scores, riskiest assumptions named |
+| Sharpen | value proposition, scope | `concept-brief.md` | one clear promise; scope a prototype can show |
+| Sketch | wireframes | `wireframe.html` | flow before polish |
+| Prototype | build and iterate | `index.html` | states beyond the happy path; brand used consistently |
+| Test | audit, test plan, test sessions (outside the chat), analysis | `design-audit.md`, `test-plan.md`, `findings.html` | neutral tasks; evidence-based findings (no invented results) |
+| Pitch | story from challenge to evidence | `deck.html` | claims backed by the earlier files |
+
+**Entering mid-way.** Students who framed their challenge in class (as
+in the default flow) start with `/od-hmw-check`; it writes `brief.md`
+from the form, so later phases have the context. The studio detects the
+phase from the files in the project folder and suggests the next step.
+
+**AI use rules that work well with the files:**
+
+- ideas and decisions are tagged by author (`od-ideation` does this);
+- students annotate the AI's audit or ratings with their own judgement
+  (agree, disagree, why);
+- test sessions are run by the students, and `findings.html` must trace
+  back to their notes;
+- each hand-in includes the chat export or a short reflection on what the
+  AI did.
+
+**Downloading hand-ins.** Students download their project folder from
+the terminal's file browser; fonts and assets are inside, so it opens
+anywhere.
 
 ## Previewing: options and caveats
 
