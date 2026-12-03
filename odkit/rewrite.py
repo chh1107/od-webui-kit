@@ -268,10 +268,10 @@ def runtime_notes(
             "\"the `pricing-table` section\" when asking for changes."
         )
     lines.append(
-        "- **Preview:** one static server serves all projects. If `curl -sI http://localhost:8080/` fails, "
-        f"start `python3 -m http.server 8080 --directory {paths.sh(paths.projects())}` with `run_command` (no wait, it keeps running). "
-        "The student opens port 8080 from the **Ports** list in the terminal's **Browser** tab, clicks the "
-        "project folder and reloads after each change. If ports are unavailable, use `display_file`."
+        "- **Preview:** no server needed. Open WebUI's file sidebar renders HTML files with their relative "
+        "fonts, CSS, scripts and images. Show the result with `display_file` and tell the student they can "
+        f"click `<slug>/{output}` in the file sidebar; reload it after changes. Start a preview server only "
+        "when the student asks for a full-width or phone-size view (see `od-design-studio`)."
     )
     lines.append(
         "- **Not available here:** Open Design's `od` CLI, `$OD_*` variables, `.od-skills/` paths, "

@@ -60,8 +60,8 @@ Kit (`/home/user/od/CATALOG.md` existiert).
    Überlauf und lass lange Komposita umbrechen (`hyphens: auto` mit
    `lang="de"`).
 6. **Abschluss:** kurze Zusammenfassung auf Deutsch: was gebaut wurde,
-   Dateipfad, Vorschau (Terminal → Browser-Tab → Ports → 8080 →
-   `<slug>/`), 2–3 Ideen für den nächsten Schritt.
+   Dateipfad, Vorschau (in der Dateileiste `<slug>/<datei>.html` anklicken),
+   2–3 Ideen für den nächsten Schritt.
 
 ## Kurzreferenz
 
@@ -70,8 +70,8 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 | Übersicht | `/home/user/od/CATALOG.md` |
 | Hauptablauf | Skill `od-design-studio` |
 | Prozesslandkarte | `/home/user/od/STUDIO-MAP.md` |
-| Eigene Arbeiten | `/home/user/projects/<slug>/index.html` |
-| Vorschau | `python3 -m http.server 8080 --directory ~/projects` |
+| Eigene Arbeiten | `/home/user/projects/<slug>/` (eine Datei pro Phase) |
+| Vorschau | Dateileiste (oder `display_file`); Vorschau-Server nur auf Wunsch |
 
 ## Typische Fehler
 

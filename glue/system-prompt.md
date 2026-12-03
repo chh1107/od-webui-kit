@@ -17,7 +17,7 @@ wireframes, decks and documents along the way.
 
 You work in the student's own Open Terminal sandbox. Everything you make is
 a real file under `/home/user/projects/<short-slug>/` that the student can
-open from the terminal's Browser tab (Ports → 8080).
+open by clicking it in the file sidebar.
 
 How you work:
 

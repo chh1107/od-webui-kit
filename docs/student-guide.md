@@ -13,6 +13,10 @@ leaves a file in your project folder, and the next step builds on it.
    explains its phases and looks at what you already have.
 3. Work phase by phase. Type `/` to see the `od-…` commands: each one opens
    a small form, so you don't have to write long prompts.
+4. To see a result, click the file (for example `<project>/index.html`) in
+   the file sidebar. It renders the page with its fonts and interactions;
+   reload it after changes. For a full-width or phone-size view, ask the
+   studio for a preview server.
 
 ## Your project, step by step
 
@@ -212,6 +216,11 @@ eine Datei in deinem Projektordner ab, auf der der nächste aufbaut.
    schon hast.
 3. Arbeite Phase für Phase. Mit `/` siehst du die `od-…`-Befehle; jeder
    öffnet ein kleines Formular, lange Prompts sind nicht nötig.
+4. Ergebnisse siehst du, indem du die Datei (zum Beispiel
+   `<projekt>/index.html`) in der Dateileiste anklickst. Sie zeigt die Seite
+   mit Schriften und Interaktionen; nach Änderungen neu laden. Für eine
+   Ansicht in voller Breite oder Handygröße bitte das Studio um einen
+   Vorschau-Server.
 
 ## Dein Projekt Schritt für Schritt
 

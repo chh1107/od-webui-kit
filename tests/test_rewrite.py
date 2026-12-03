@@ -137,7 +137,8 @@ class RewriteTests(unittest.TestCase):
         self.assertEqual(PATHS.sh("/home/user"), "~")
         self.assertEqual(PATHS.sh("/elsewhere/x"), "/elsewhere/x")
         md = run(DASHBOARD).skill_md
-        self.assertIn("--directory ~/projects`", md)
+        self.assertIn("cp -n ~/.agents/skills/od-dashboard/assets/template.html ~/projects/<slug>/index.html", run(DASHBOARD, has_assets=True).skill_md)
+        self.assertIn("no server needed", md)
         self.assertIn("`ls ~/od/design-systems`", md)
         self.assertIn("in `run_command` write `~/…`", md)
 

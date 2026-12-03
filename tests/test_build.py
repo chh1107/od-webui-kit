@@ -109,6 +109,22 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(b.output, "wireframe.html", b.id)
         self.assertNotIn("index.html", {outputs[i] for i in outputs if i.startswith("wireframe-")})
 
+    def test_no_preview_server_by_default(self):
+        """Open WebUI's file sidebar renders HTML (with relative assets), so only the
+        studio skill mentions a preview server, and only as an opt-in fallback."""
+        files = list(self.skills.rglob("SKILL.md")) + list(self.od.glob("*.md")) + list((self.od / "frameworks").glob("*.md"))
+        files += [self.out / "openwebui" / "system-prompt.md", self.out / "openwebui" / "persona-system-prompt.md"]
+        for f in files:
+            text = f.read_text(encoding="utf-8")
+            with self.subTest(file=str(f.relative_to(self.out))):
+                if f.parent.name == "od-design-studio":
+                    self.assertIn("**Only if the student asks**", text)
+                else:
+                    self.assertNotIn("http.server", text)
+        prompts = (self.out / "openwebui" / "prompts.json").read_text(encoding="utf-8")
+        self.assertNotIn("http.server", prompts)
+        self.assertNotIn("8080", prompts)
+
     def test_evidence_labels(self):
         """LABELS.md lists the configured scale; no skill or prompt uses an undefined
         bracket label, and the retired authorship tags are gone."""

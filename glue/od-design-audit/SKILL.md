@@ -76,8 +76,9 @@ once per chat), read the prototype, audit, report, then fix only if asked.
    - Grade category 7 against `motion-table.md`.
    - Contrast: compute it for the main text/background pairs from the
      token values (WCAG formula); name the pair and the ratio.
-4. **Ask the student to look** at the preview (Browser tab → Ports → 8080)
-   on a narrow and a wide window, and include anything they report.
+4. **Ask the student to look** at the page in the file sidebar (narrow)
+   and, if they want a wide or phone-size check, offer a preview server
+   (see `od-design-studio`, step 7); include anything they report.
 5. **Score** with `scoring.md`: grade per category, Design Score (A–F) and
    AI Slop Score (A–F, plus a one-line verdict).
 6. **Report.** Write `/home/user/projects/<slug>/design-audit.md`:

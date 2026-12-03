@@ -64,7 +64,7 @@ orientation for all phases (step 0) and the build workflow
 | Craft rules | `/home/user/od/craft/*.md` (`anti-ai-slop`, `typography`, `color`, `laws-of-ux`, …) |
 | Deck scaffold | `/home/user/od/frameworks/deck-skeleton.html` + `deck-framework.md` |
 | Student work | `/home/user/projects/<slug>/` (one file per phase: `brief.md`, `ideas.md`, `concepts.md`, `concept-brief.md`, `wireframe.html`, `index.html`, `deck.html`, …) |
-| Preview server | `python3 -m http.server 8080 --directory ~/projects` → Browser tab → Ports → 8080 |
+| Preview | file sidebar → `<slug>/<file>.html` (or `display_file`); server only on request (below) |
 
 ## Procedure
 
@@ -161,12 +161,17 @@ orientation for all phases (step 0) and the build workflow
    fill every section with real, specific content. No lorem ipsum. Don't
    invent statistics. Demo values in prototypes get the tag `[example]`
    ("1,200 users [example]"); real claims carry their evidence label.
-7. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
-   nothing answers, start
-   `python3 -m http.server 8080 --directory ~/projects` without
-   `wait` (it keeps running). Tell the student: open the terminal's
-   **Browser** tab → **Ports** → **8080** → `<slug>/`. Mention
-   `display_file` as a fallback.
+7. **Preview.** Show the file with `display_file`, and tell the student
+   they can click `<slug>/<file>.html` in the file sidebar any time and
+   reload it after changes. The sidebar renders HTML with its relative
+   fonts, CSS, scripts and images, so no server is needed.
+   **Only if the student asks** for a full-width view or a phone-size
+   check: start `python3 -m http.server 8080 --directory ~/projects` with
+   `run_command` (no `wait`; check first with `curl -sI
+   http://localhost:8080/`), and tell them to open the terminal's
+   **Browser** tab → **Ports** → **8080** → `<slug>/`. If 8080 shows another
+   student's projects (shared multi-user terminal), use port
+   `$((8100 + $(id -u) % 800))` instead.
 
 ### 3. Self-check before you hand over
 
@@ -219,11 +224,9 @@ with fixes) or `od-critique` (5-dimension review report) as a next step.
   `<artifact>` blocks, `<question-form>`, `data-od-id` comment mode, `od`
   CLI commands or `$OD_*` variables. Those belong to Open Design and are
   not available here; the skill's *Runtime notes* say what to do instead.
-- **Several servers.** One `http.server` on port 8080 serving
-  `/home/user/projects` is enough for all projects; don't start one per
-  project. If port 8080 answers but does not show this student's projects
-  (shared multi-user terminal), pick a free port such as
-  `$((8100 + $(id -u) % 800))` and tell the student that port instead.
+- **Servers nobody asked for.** Don't start a preview server by default;
+  the file sidebar is enough. If the student asked for one, start one
+  for all projects, not one per project.
 - **External images.** Do not hotlink random image URLs; they break.
   Use labelled placeholders or images the student uploads (copy them into
   the project folder and reference them relatively).
@@ -235,5 +238,5 @@ with fixes) or `od-critique` (5-dimension review report) as a next step.
 
 `run_command`: `test -f ~/od/CATALOG.md && ls ~/.agents/skills | grep -c '^od-'`
 should print a number greater than 30. After a build,
-`curl -s http://localhost:8080/<slug>/ | head -c 200` should return the
-start of your HTML document.
+`head -c 200 ~/projects/<slug>/<file>.html` should show the start of your
+HTML document, and `display_file` should open it.

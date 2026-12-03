@@ -24,6 +24,6 @@ ignore the rest of this file.**
   expanded). In `run_command` use `~/…`; shell commands run as the
   student's own account, where `/home/user` may be another account.
 - `run_command` returns immediately unless you pass `wait` (for example
-  `wait: 10` for short commands). Start the preview server
-  (`python3 -m http.server 8080 --directory ~/projects`) without
-  `wait`.
+  `wait: 10` for short commands).
+- Preview: the file sidebar renders HTML files (with fonts, CSS, scripts);
+  use `display_file`. Start a preview server only if the student asks.

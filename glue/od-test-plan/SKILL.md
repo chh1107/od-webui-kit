@@ -83,7 +83,9 @@ customer), **major** (slowed down, confused, needed help), **minor**
 7. **Success criteria.** Decide before testing what counts as "the
    concept works", for example "4 of 5 complete task 1 without help".
 8. Write everything to `test-plan.md`. Offer a printable HTML version
-   (`test-plan.html`) for the sessions, and the Browser-tab preview.
+   (`test-plan.html`) for the sessions. For test sessions on a laptop or
+   phone, offer a preview server (`od-design-studio`, step 7) or let the
+   student download the prototype folder and open it locally.
 
 ### Analyse
 

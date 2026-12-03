@@ -224,11 +224,11 @@ As a student account, in a new chat with the Design Studio model:
    verification from `od-design-studio` and report 45+ `od-*` skills.
 2. `Make a landing page for a campus bike-sharing startup, Stripe style.`
    Expected: at most a few clarifying questions, then
-   `/home/user/projects/<slug>/index.html` is written and a server on port
-   8080 is started.
-3. Open the terminal's **Browser** tab → **Ports** → **8080** → the
-   project folder. The page should render with Stripe's colours and
-   open substitute fonts; the reply should mention "Söhne → Inter Tight".
+   `/home/user/projects/<slug>/index.html` is written; no server is
+   started.
+3. Click `<slug>/index.html` in the file sidebar. The page should render
+   with Stripe's colours and open substitute fonts; the reply should
+   mention "Söhne → Inter Tight".
 4. `Make the hero darker and add a FAQ.` Only those parts should change.
 5. `Turn this into a 6-slide pitch deck.` A deck should appear with arrow
    key navigation; print-to-PDF should give one page per slide.
@@ -335,15 +335,21 @@ anywhere.
 
 ## Previewing: options and caveats
 
-- **Browser tab (default):** Open Terminal detects listening ports and
-  Open WebUI proxies them; nothing has to be opened in a firewall. The
-  skills always use port 8080 serving `/home/user/projects`.
-- **Multi-user single container:** all students share one network
-  namespace, so only one of them can hold port 8080. The studio skill
-  tells the model to pick a per-user port when 8080 shows someone else's
-  files. One container per student (Terminals) avoids this entirely.
-- **File preview:** `display_file` opens the HTML in Open WebUI's file
-  viewer. Scripts may not run there, depending on version.
+- **File sidebar (default):** clicking an `.html` file renders it in a
+  sandboxed iframe. For terminals an admin configured (as in this setup),
+  Open WebUI loads the file by URL through its terminal proxy
+  (`/api/v1/terminals/<id>/files/serve/<path>`), so relative fonts, CSS,
+  scripts, images and links between pages work. The skills use this and
+  `display_file`; they don't start a server.
+- **Preview server (on request):** for a full-width or phone-size view a
+  student can ask for one; the studio starts `python3 -m http.server
+  8080` and the student opens it via the terminal's **Browser** tab →
+  **Ports**. In a shared multi-user container the studio picks a per-user
+  port if 8080 is taken.
+- **User-added terminals** (Tether, own connections) get the file content
+  injected into the iframe instead of a URL, so relative assets (fonts,
+  the html-ppt deck CSS/JS) don't load there; use the preview server or a
+  download.
 - **Download:** students can download `index.html` (or a zipped project
   folder) from the terminal's file browser and open it locally. All
   templates produce self-contained files, except the html-ppt decks

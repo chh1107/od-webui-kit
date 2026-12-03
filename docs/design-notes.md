@@ -63,7 +63,7 @@ Copying only the skill folders drops all of this:
 | Inject the design system | Every rewritten skill gets generated **runtime notes** at the top: which `~/od/design-systems/<brand>/` files to read, to paste `tokens.css`, which brand to fall back to, and that "the active DESIGN.md" means these files. |
 | Inject craft rules | Runtime notes list the exact `~/od/craft/<slug>.md` files from the skill's `od.craft.requires`. |
 | Deck framework | `odkit/deckframework.py` evaluates Open Design's TypeScript constants and writes `~/od/frameworks/deck-skeleton.html` and `deck-framework.md`. Deck skills without their own seed are told to start from it (same rule as the daemon, see §6.4). |
-| Output and preview | Runtime notes say: write files to `/home/user/projects/<slug>/`, ignore `<artifact>` instructions, serve with one `python3 -m http.server 8080`, preview in the terminal's Browser tab. |
+| Output and preview | Runtime notes say: write files to `/home/user/projects/<slug>/`, ignore `<artifact>` instructions, preview in Open WebUI's file sidebar (no server; on request one `python3 -m http.server 8080`, preview in the terminal's Browser tab. |
 | Discovery, designer charter, self-critique | Hand-written skill `od-design-studio` (plus `od-design-studio-de`): clarify → pick a template and brand → read craft rules → build → preview → self-check → refine. It condenses Open Design's slim charter and anti-slop rules. |
 | Standing instructions on every turn | `glue/system-prompt.md` for a "Design Studio" model, and `~/AGENTS.md`, which Open WebUI adds to every chat on a terminal. |
 | Catalog / picker UI | Generated `~/od/CATALOG.md`: every skill, brand, craft file, font and framework. |
@@ -195,14 +195,26 @@ quotes but keeps escapes, and it only recognises bare `|` and `>` block
 headers. A quoted description with `\"` would show backslashes, and `|-`
 wouldn't parse at all. A plain `|` block reads identically in both parsers.
 
-### 6.6 One preview server
+### 6.6 Preview in the file sidebar, server only on request
 
-All templates write self-contained HTML, so one static server on port 8080
-serving `/home/user/projects` covers every project. Open Terminal detects
-the listening port and Open WebUI proxies it into the Browser tab, so no
-firewall changes are needed. In a single multi-user container all students
-share one network namespace; the studio skill tells the model to pick a
-per-user port when 8080 shows someone else's files.
+The first version started a static server on port 8080 for every project
+and sent students to the terminal's Browser tab. A live test showed the
+file sidebar renders the same pages. The source confirms it (Open WebUI
+v0.11.3, `FileNav/FilePreview.svelte`): for terminals an admin
+configured, an `.html` file is loaded into a sandboxed iframe by URL
+through Open WebUI's terminal proxy, `/api/v1/terminals/<id>/files/serve/<path>`
+(Open Terminal's `serve_file`), "so the iframe can resolve relative
+CSS/JS/image references via cookie auth". Fonts, the html-ppt deck
+runtime, images and links between pages therefore work without a server.
+
+So the skills no longer start one. They write the file, show it with
+`display_file` and point to the sidebar. A server remains an opt-in in
+`od-design-studio` (full-width or phone-size view, test sessions on
+another device), with the per-user port rule for shared multi-user
+containers. User-added terminals get the file content injected
+(`srcdoc`) instead, where relative assets don't resolve; the teacher
+guide notes that case. A build test checks that no other skill or prompt
+mentions `http.server`.
 
 ### 6.7 Two delivery paths
 
@@ -289,7 +301,7 @@ Google Fonts links in their own `example.html` previews or seed templates
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 73 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 74 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
