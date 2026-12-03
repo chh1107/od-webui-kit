@@ -105,6 +105,16 @@ class RewriteTests(unittest.TestCase):
         self.assertIn("docs (Open Design docs)", md)
         self.assertNotIn("](../", md)
 
+    def test_output_name_and_history_rule(self):
+        md = run(DASHBOARD, output="wireframe.html", has_assets=True).skill_md
+        self.assertIn("This skill's file is **`wireframe.html`**", md)
+        self.assertIn("cp -n ", md)
+        self.assertIn("/<slug>/wireframe.html`", md)
+        self.assertIn("Keep the project's history", md)
+        self.assertIn("Earlier phases", md)
+        proto = run(DASHBOARD).skill_md
+        self.assertIn("Build on the wireframe", proto)
+
     def test_upstream_profile(self):
         text = "---\nname: copywriting\ndescription: \"Write copy.\"\n---\n\n# Copywriting\n\nSee [refs](references/x.md).\n"
         res = rewrite.rewrite(

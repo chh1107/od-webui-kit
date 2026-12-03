@@ -144,6 +144,7 @@ def runtime_notes(
     brands: list[str],
     default_design_system: str,
     has_assets: bool,
+    output: str = "index.html",
 ) -> tuple[str, list[str]]:
     od = meta.get("od") or {}
     mode = str(od.get("mode") or "prototype")
@@ -173,8 +174,8 @@ def runtime_notes(
     ]
     if has_assets:
         lines.append(
-            "- **Seed files:** copy seeds into the project folder before editing "
-            f"(`cp {paths.sh(paths.skill_dir(name))}/assets/template.html {paths.sh(paths.projects())}/<slug>/index.html`); "
+            "- **Seed files:** copy seeds into the project folder before editing, without overwriting "
+            f"(`cp -n {paths.sh(paths.skill_dir(name))}/assets/template.html {paths.sh(paths.projects())}/<slug>/{output}`); "
             "never edit the skill folder itself."
         )
 
@@ -237,10 +238,23 @@ def runtime_notes(
         )
 
     lines.append(
-        f"- **Output:** work in `{paths.projects()}/<short-slug>/` (create it). The main file is `index.html`, "
-        "self-contained unless the workflow says otherwise. Write files with `write_file` / "
+        f"- **Output:** work in `{paths.projects()}/<short-slug>/` (create it). This skill's file is "
+        f"**`{output}`**: wherever the workflow below says `index.html` or \"the project file\", use "
+        f"`{output}`. Self-contained unless the workflow says otherwise. Write files with `write_file` / "
         "`replace_file_content`, not by pasting code into chat."
     )
+    lines.append(_KEEP_HISTORY)
+    if output != "index.html":
+        lines.append(
+            f"- **Earlier phases:** read the files already in the project folder (`brief.md`, `concepts.md`, "
+            "`concept-brief.md`, `wireframe.html`, …) and build on them; leave them unchanged."
+        )
+    else:
+        lines.append(
+            "- **Build on the wireframe:** if `wireframe.html` exists in the project folder, read it first and keep "
+            "its structure (sections, order, flow, content), refining it into the visual design; leave "
+            "`wireframe.html` unchanged."
+        )
     if _ARTIFACT_RE.search(body):
         lines.append(
             "- **Ignore `<artifact>` instructions:** where the workflow says to emit the HTML inside an "
@@ -268,6 +282,14 @@ def runtime_notes(
     return "\n".join(lines), warnings
 
 
+_KEEP_HISTORY = (
+    "- **Keep the project's history:** never delete, rename or overwrite files you didn't create in this "
+    "step, and never `rm` or `mv` in project folders unless the student explicitly asks. Before rebuilding "
+    "an existing file, save the current version as `<name>-v1.html` (then `-v2`, …), and say so. Small edits "
+    "go in place with `replace_file_content`."
+)
+
+
 def upstream_runtime_notes(*, name: str, origin: str, paths: Paths, extra: list[str]) -> str:
     """Runtime notes for third-party (non-Open Design) skills.
 
@@ -286,6 +308,7 @@ def upstream_runtime_notes(*, name: str, origin: str, paths: Paths, extra: list[
         f"- **Paths:** file tools take the absolute form (`{paths.home.rstrip('/')}/…`); in `run_command` write `~/…` instead.",
         f"- **Where work goes:** the student's project folder `{paths.projects()}/<slug>/`. Write documents "
         "there with `write_file` instead of pasting long text only into chat, and name the file in your reply.",
+        _KEEP_HISTORY,
     ]
     lines += [f"- {n.strip()}" for n in extra]
     lines += [
@@ -340,6 +363,7 @@ def rewrite(
     shipped: dict[str, str] | None = None,
     origin: str | None = None,
     extra_notes: list[str] | None = None,
+    output: str = "index.html",
 ) -> RewriteResult:
     """Adapt one SKILL.md. ``origin`` set means a third-party upstream skill."""
     meta, body = frontmatter.parse(text)
@@ -366,6 +390,7 @@ def rewrite(
             brands=brands,
             default_design_system=default_design_system,
             has_assets=has_assets,
+            output=output,
         )
         warnings += w
         if extra_notes:

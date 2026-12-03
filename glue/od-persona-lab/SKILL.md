@@ -175,6 +175,12 @@ student can copy them.
 
 ## Pitfalls
 
+- **Keep the project's history.** Never delete, rename or overwrite a
+  file you didn't create in this step, and never `rm` or `mv` in project
+  folders unless the student explicitly asks. Before rebuilding an
+  existing file, save the current version as `<name>-v1.<ext>` (then
+  `-v2`, …) and say so. Small edits go in place with
+  `replace_file_content`.
 - **Contamination.** One run per Persona chat; the Persona model must not
   read other runs or the study's hypotheses. If two runs are
   near-identical (`stats` warns), ask whether they came from the same chat;

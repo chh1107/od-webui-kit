@@ -14,6 +14,10 @@ ignore the rest of this file.**
   the course's labels from `~/od/LABELS.md` (A, S, I, D, R).
 - Brand fonts: follow `~/od/design-systems/<brand>/FONTS.md` and load the
   open fonts from `~/od/fonts/` locally; never Google Fonts or other CDNs.
+- Keep the project's history: one file per phase (`wireframe.html`,
+  `index.html`, `deck.html`, …); never delete, rename or overwrite earlier
+  files; save `<name>-v1.html` before rebuilding a file; no `rm`/`mv` in
+  project folders unless the student asks.
 - Student work goes in `/home/user/projects/<slug>/`. Never modify
   `/home/user/od/` or `/home/user/.agents/skills/`.
 - Paths: file tools need absolute paths (`/home/user/…`, `~` is not

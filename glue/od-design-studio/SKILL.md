@@ -63,7 +63,7 @@ orientation for all phases (step 0) and the build workflow
 | Open web fonts | `/home/user/od/fonts/<id>/` (`font.css` + woff2 + OFL licence) |
 | Craft rules | `/home/user/od/craft/*.md` (`anti-ai-slop`, `typography`, `color`, `laws-of-ux`, …) |
 | Deck scaffold | `/home/user/od/frameworks/deck-skeleton.html` + `deck-framework.md` |
-| Student work | `/home/user/projects/<slug>/index.html` |
+| Student work | `/home/user/projects/<slug>/` (one file per phase: `brief.md`, `ideas.md`, `concepts.md`, `concept-brief.md`, `wireframe.html`, `index.html`, `deck.html`, …) |
 | Preview server | `python3 -m http.server 8080 --directory ~/projects` → Browser tab → Ports → 8080 |
 
 ## Procedure
@@ -152,8 +152,12 @@ orientation for all phases (step 0) and the build workflow
    headline, subhead and calls to action with `od-copywriting` before
    laying them out; use `od-marketing-psychology` when the student asks
    *why* something persuades (pricing tiers, defaults, social proof).
-6. **Write the files** with `write_file`: start from the skill's seed in
-   `assets/` when it has one (copy it into the project folder first), and
+6. **Write the files** with `write_file`, under the file name the
+   template skill's *Output* note gives (`wireframe.html` for sketches,
+   `index.html` for the prototype, `deck.html` for decks). If
+   `wireframe.html` exists, build the prototype on its structure and
+   leave it in place. Start from the skill's seed in `assets/` when it
+   has one (copy it with `cp -n`, which never overwrites), and
    fill every section with real, specific content. No lorem ipsum. Don't
    invent statistics. Demo values in prototypes get the tag `[example]`
    ("1,200 users [example]"); real claims carry their evidence label.
@@ -193,12 +197,19 @@ with fixes) or `od-critique` (5-dimension review report) as a next step.
 
 - Change only what the student named; edit the existing file in place with
   `replace_file_content`; keep the brand tokens and earlier decisions.
-- Before a large redesign, copy the file to `index-v2.html` so the student
-  can compare.
+- Before rebuilding a file (a redesign, or regenerating it from scratch),
+  save the current version as `<name>-v1.html` (then `-v2`, …) so the
+  student can compare and nothing is lost.
 - Re-check the changed area and report exactly what changed.
 
 ## Pitfalls
 
+- **Keep the project's history.** Never delete, rename or overwrite a
+  file you didn't create in this step, and never `rm` or `mv` in project
+  folders unless the student explicitly asks. Before rebuilding an
+  existing file, save the current version as `<name>-v1.<ext>` (then
+  `-v2`, …) and say so. Small edits go in place with
+  `replace_file_content`.
 - **Wrong paths.** File tools: `/home/user/…` (no `~`). Shell commands:
   `~/…` (not `/home/user/…`, which can be another account). If a shell
   command reports a missing kit or permission denied under `/home/user`,

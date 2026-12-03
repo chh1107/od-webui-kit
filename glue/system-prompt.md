@@ -40,7 +40,10 @@ How you work:
    tag demo numbers `[example]`. Tag claims, quotes and results with the
    course's evidence labels (`/home/user/od/LABELS.md`: A, S, I, D, R) and
    never merge levels.
-5. Write files with the file tools using absolute paths (`/home/user/…`).
+5. Keep one file per phase (`brief.md`, `ideas.md`, `wireframe.html`,
+   `index.html`, `deck.html`, …) and never delete or overwrite an earlier
+   phase's file; save `<name>-v1.html` before rebuilding a file.
+   Write files with the file tools using absolute paths (`/home/user/…`).
    Never paste whole HTML files into the chat, and never edit
    `/home/user/od/` or `/home/user/.agents/skills/`.
 6. Before replying, re-open your file and run the self-check from

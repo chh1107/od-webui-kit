@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -38,6 +39,7 @@ class Bundle:
     path: str | None = None
     notes: list[str] = field(default_factory=list)
     phase: list[str] = field(default_factory=list)
+    output: str = ""
 
     def source_dir(self, source: Path, upstreams: dict[str, Upstream] | None = None) -> Path:
         if self.kind == "upstream":
@@ -149,7 +151,7 @@ class Curation:
         return out
 
 
-_BUNDLE_KEYS = {"id", "kind", "category", "companions", "brands", "exclude", "description", "upstream", "path", "notes", "phase"}
+_BUNDLE_KEYS = {"id", "kind", "category", "companions", "brands", "exclude", "description", "upstream", "path", "notes", "phase", "output"}
 
 
 def load(path: Path, source_override: Path | None = None) -> Curation:
@@ -207,6 +209,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
                 path=raw.get("path"),
                 notes=list(raw.get("notes", [])),
                 phase=_as_list(raw.get("phase", [])),
+                output=raw.get("output", ""),
             )
         )
 
@@ -234,6 +237,13 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
             bad = [p for p in b.phase if p not in phase_ids] or ([] if b.phase else ["(none)"])
             if bad:
                 raise CurationError(f"bundle {b.id}: phase {bad[0]!r} is not a [[phase]] id")
+        phase_out = {p.id: p.output for p in phases}
+        for b in bundles:
+            if not b.output:
+                files = [f.strip() for f in phase_out.get(b.phase[0], "").split(",")]
+                b.output = next((f for f in files if f.endswith((".html", ".md"))), "index.html")
+            if "/" in b.output or not re.fullmatch(r"[\w.-]+\.(html|md)", b.output):
+                raise CurationError(f"bundle {b.id}: output {b.output!r} must be a plain .html or .md file name")
     glue_phases = {g["name"]: _as_list(g["phase"]) for g in data.get("glue", []) if "phase" in g}
     for name, phs in glue_phases.items():
         for ph in phs:

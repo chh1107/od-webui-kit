@@ -321,6 +321,14 @@ the study's `study.md`, `synthesis.md` and `stats.html`. Practice runs
 - each hand-in includes the chat export or a short reflection on what the
   AI did.
 
+**One file per phase.** Every skill writes its own file
+(`wireframe.html`, `index.html`, `deck.html`, `spec.html`, …, set per
+bundle with `output` in `curation.toml`) and keeps earlier phases' files;
+before rebuilding a file the studio saves `<name>-v1.html`. So the
+project folder shows the whole path from brief to pitch. The terminal's
+file browser can lag behind while the agent is still working; reload it
+before assuming a file is gone.
+
 **Downloading hand-ins.** Students download their project folder from
 the terminal's file browser; fonts and assets are inside, so it opens
 anywhere.

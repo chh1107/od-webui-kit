@@ -164,6 +164,12 @@ the suggested next phase from `/home/user/od/STUDIO-MAP.md`.
 
 ## Pitfalls
 
+- **Keep the project's history.** Never delete, rename or overwrite a
+  file you didn't create in this step, and never `rm` or `mv` in project
+  folders unless the student explicitly asks. Before rebuilding an
+  existing file, save the current version as `<name>-v1.<ext>` (then
+  `-v2`, …) and say so. Small edits go in place with
+  `replace_file_content`.
 - **Advertising bias in the references.** The method cards and the
   insight file were written for ad campaigns ("advertising example",
   "award-winning"). Apply the same mechanics to products and services; don't

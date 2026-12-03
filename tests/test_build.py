@@ -87,6 +87,28 @@ class BuildTests(unittest.TestCase):
                 for name, typ in re.findall(r"{{\s*([^|}\s]+)\s*\|\s*([a-z-]+)", p["content"]):
                     self.assertIn(typ, {"text", "textarea", "select", "number", "checkbox", "date", "url"}, name)
 
+    def test_phase_files_are_kept(self):
+        """Every skill writes its own file and carries the keep-history rule, so a
+        later phase (prototype) can't overwrite an earlier one (wireframe)."""
+        by_name = {f"{self.cur.name_prefix}{b.id}": b for b in self.cur.bundles}
+        for d in self.skill_dirs():
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            notes = text.split("## Runtime notes", 1)[-1].split("\n# ", 1)[0]
+            with self.subTest(skill=d.name):
+                self.assertRegex(text, r"Keep the project.s history|Projektverlauf erhalten")
+                b = by_name.get(d.name)
+                if b is None or b.kind == "upstream":
+                    continue
+                self.assertIn(f"This skill's file is **`{b.output}`**", notes)
+                for cmd in re.findall(r"`(cp [^`]*template[^`]*)`", notes):
+                    self.assertTrue(cmd.startswith("cp -n "), cmd)
+                    self.assertTrue(cmd.endswith("/" + b.output), cmd)
+        outputs = {b.id: b.output for b in self.cur.bundles}
+        for b in self.cur.bundles:
+            if "sketch" in b.phase:
+                self.assertEqual(b.output, "wireframe.html", b.id)
+        self.assertNotIn("index.html", {outputs[i] for i in outputs if i.startswith("wireframe-")})
+
     def test_evidence_labels(self):
         """LABELS.md lists the configured scale; no skill or prompt uses an undefined
         bracket label, and the retired authorship tags are gone."""

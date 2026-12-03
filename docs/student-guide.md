@@ -168,6 +168,13 @@ reference website.
 
 - Everything you make lives in `~/projects/<name>/`. Download it from the
   terminal's file browser (for submissions, download the whole folder).
+- Each phase has its own file, and the studio keeps them all: your
+  `wireframe.html` stays next to the prototype `index.html`. Before the
+  studio rebuilds a file it saves the old one as `index-v1.html`,
+  `index-v2.html`, … so you can compare. It doesn't delete files unless you
+  ask.
+- If a file seems missing, reload the file browser first; it doesn't always
+  refresh while the studio is still working.
 - Decks: arrow keys to navigate; **print → save as PDF** gives one page
   per slide.
 - Don't edit `~/od/` or `~/.agents/skills/`; those are the shared
@@ -363,6 +370,13 @@ eine Referenz-Website.
 
 - Alles liegt in `~/projects/<name>/`. Über den Dateibrowser des Terminals
   herunterladen (für Abgaben den ganzen Ordner).
+- Jede Phase hat ihre eigene Datei, und das Studio behält alle: dein
+  `wireframe.html` bleibt neben dem Prototyp `index.html` bestehen. Bevor
+  das Studio eine Datei neu aufbaut, sichert es die alte als
+  `index-v1.html`, `index-v2.html`, … zum Vergleichen. Dateien löscht es nur,
+  wenn du das ausdrücklich möchtest.
+- Fehlt scheinbar eine Datei, den Dateibrowser neu laden; er aktualisiert
+  sich nicht immer, während das Studio noch arbeitet.
 - Präsentationen: mit den Pfeiltasten blättern; **Drucken → Als PDF
   speichern** ergibt eine Seite pro Folie.
 - `~/od/` und `~/.agents/skills/` bitte nicht bearbeiten, das sind die

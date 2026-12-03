@@ -72,6 +72,13 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(c.bundles[0].phase, ["ideate", "test"])
         self.assertEqual([p.id for p in c.phases], ["ideate", "test"])
 
+    def test_output_default_and_override(self):
+        c = load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\nphase = "ideate"\n'
+                 '[[bundle]]\nid = "y"\nkind = "skill"\ncategory = "c"\nphase = "ideate"\noutput = "y.html"\n')
+        self.assertEqual([b.output for b in c.bundles], ["ideas.md", "y.html"])
+        with self.assertRaises(curation.CurationError):
+            load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\nphase = "ideate"\noutput = "../x.html"\n')
+
     def test_unknown_phase(self):
         with self.assertRaises(curation.CurationError):
             load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\nphase = "pitch"\n')

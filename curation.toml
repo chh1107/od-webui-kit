@@ -15,6 +15,9 @@
 #   exclude     glob patterns (relative to the bundle) to leave out
 #   notes       extra runtime-note bullets added to the generated skill
 #   phase       process phase id from [[phase]], or a list of ids (required)
+#   output      the file this skill writes in the project folder (default: the
+#               first .html/.md file of its first phase's `output`); every
+#               skill writes its own file so later phases never overwrite earlier ones
 #   description replaces the upstream description (Open WebUI uses it to decide
 #               when to load the skill; some upstream ones describe a demo topic)
 
@@ -372,18 +375,21 @@ id = "faq-page"
 kind = "skill"
 category = "Web & product prototypes"
 phase = "prototype"
+output = "faq.html"
 
 [[bundle]]
 id = "blog-post"
 kind = "template"
 category = "Web & product prototypes"
 phase = "prototype"
+output = "blog-post.html"
 
 [[bundle]]
 id = "docs-page"
 kind = "template"
 category = "Web & product prototypes"
 phase = "prototype"
+output = "docs-page.html"
 
 [[bundle]]
 id = "dashboard"
@@ -459,18 +465,21 @@ id = "email-marketing"
 kind = "template"
 category = "Marketing & content"
 phase = "prototype"
+output = "email.html"
 
 [[bundle]]
 id = "social-carousel"
 kind = "template"
 category = "Marketing & content"
 phase = "prototype"
+output = "social-carousel.html"
 
 [[bundle]]
 id = "digital-eguide"
 kind = "template"
 category = "Marketing & content"
 phase = "prototype"
+output = "eguide.html"
 
 # ---------------------------------------------------------- business documents
 [[bundle]]
@@ -478,48 +487,56 @@ id = "pm-spec"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "spec.html"
 
 [[bundle]]
 id = "team-okrs"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "okrs.html"
 
 [[bundle]]
 id = "finance-report"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "finance-report.html"
 
 [[bundle]]
 id = "dcf-valuation"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "dcf-valuation.html"
 
 [[bundle]]
 id = "meeting-notes"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "meeting-notes.html"
 
 [[bundle]]
 id = "hr-onboarding"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "onboarding-plan.html"
 
 [[bundle]]
 id = "invoice"
 kind = "template"
 category = "Business documents"
 phase = "pitch"
+output = "invoice.html"
 
 [[bundle]]
 id = "data-report"
 kind = "skill"
 category = "Business documents"
 phase = "test"
+output = "data-report.html"
 description = "Turn CSV, Excel or JSON data into a polished single-page visual report with KPI cards, Chart.js charts and a data table. Use for \"data report\", \"visualize this spreadsheet\" or \"KPI report\" briefs."
 
 # -------------------------------------------------------------------- decks
@@ -568,6 +585,7 @@ id = "ib-pitch-book"
 kind = "template"
 category = "Presentations"
 phase = "pitch"
+output = "pitch-book.html"
 description = "Investment-banking style pitch book: market map, comparable companies, valuation football field, sensitivity tables and strategic options, with confidentiality treatment. Use for \"pitch book\", \"M&A deck\" or \"strategic alternatives\" briefs."
 
 # ---------------------------------------------------- research, review, polish
@@ -576,24 +594,28 @@ id = "research-decision-room"
 kind = "skill"
 category = "Research & review"
 phase = ["frame", "test"]
+output = "research.html"
 
 [[bundle]]
 id = "reference-design-contract"
 kind = "skill"
 category = "Research & review"
 phase = "sharpen"
+output = "design-contract.md"
 
 [[bundle]]
 id = "critique"
 kind = "template"
 category = "Research & review"
 phase = "test"
+output = "critique.html"
 
 [[bundle]]
 id = "web-design-guidelines"
 kind = "skill"
 category = "Research & review"
 phase = "test"
+output = "guidelines-review.md"
 
 [[bundle]]
 id = "frontend-design"

@@ -85,7 +85,9 @@ is the bundle's `description` override if set, else upstream
 | Craft rules | `od.craft.requires` (missing slugs → warning) |
 | Deck framework / deck runtime | `od.mode = deck`; generic skeleton unless the body mentions `assets/template.html` or the bundle has companions |
 | Companion path mapping | bundle has `companions` |
-| Output folder | always |
+| Output file (`output`, used instead of `index.html`) | always |
+| Keep the project's history | always (also in upstream skills) |
+| Earlier phases / build on the wireframe | always (which one depends on whether the output is `index.html`) |
 | Ignore `<artifact>` | body contains `<artifact` |
 | `data-od-id` optional | body contains `data-od-id` |
 | Preview | always |
@@ -114,7 +116,9 @@ not rewritten at all.
 
 Add a `[[bundle]]` with `id` (folder name), `kind` (`template` for
 `design-templates/`, `skill` for `skills/`) and `category` (catalog group).
-Optional: `description`, `companions`, `brands`, `exclude`, `notes`. Then
+Optional: `description`, `companions`, `brands`, `exclude`, `notes`,
+`output` (the file the skill writes; default from its phase, must be
+unique enough not to collide with other phases' files). Then
 build and test. The build test fails if a referenced kit path is missing.
 
 Check first:

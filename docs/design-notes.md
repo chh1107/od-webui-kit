@@ -289,7 +289,7 @@ Google Fonts links in their own `example.html` previews or seed templates
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 70 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 73 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
@@ -442,6 +442,21 @@ brief) and none for testing with real users.
     chat speaker tags stay outside the scale;
   - a build test rejects bracket labels with undefined letters and the
     retired `[AI]` / `[synthetic, …]` tags.
+- **One file per phase, never overwritten.** In a live test the agent
+  built a prototype after a wireframe, and it looked as if the wireframe
+  had been removed (it was a stale file browser, but the risk was real):
+  every generated skill said "the main file is `index.html`", including
+  the wireframe skills, and the prototype seeds were copied over
+  `index.html` with plain `cp`. Now each bundle has an `output` file
+  (default: its phase's output, `wireframe.html` for sketches,
+  `index.html` for prototypes, `deck.html` for decks, own names for
+  documents), the runtime notes tell the skill to use it wherever the
+  upstream workflow says `index.html`, seeds use `cp -n`, prototypes build
+  on an existing `wireframe.html`, and every skill (generated and
+  hand-written), the system prompt and `AGENTS.md` carry a "keep the
+  project's history" rule: no deleting, renaming or overwriting earlier
+  files, `<name>-v1.html` before a rebuild, no `rm`/`mv` unless asked. A
+  build test checks all of it.
 - **No course state in the build.** A "current phase" setting was
   considered and left out: the studio infers the phase from the student's
   files, and the teacher steers the class, not the kit.

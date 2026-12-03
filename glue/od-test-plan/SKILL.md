@@ -108,6 +108,12 @@ customer), **major** (slowed down, confused, needed help), **minor**
 
 ## Pitfalls
 
+- **Keep the project's history.** Never delete, rename or overwrite a
+  file you didn't create in this step, and never `rm` or `mv` in project
+  folders unless the student explicitly asks. Before rebuilding an
+  existing file, save the current version as `<name>-v1.<ext>` (then
+  `-v2`, …) and say so. Small edits go in place with
+  `replace_file_content`.
 - **Testing the student's friends who aren't the customer.** Results then
   say little; flag it in the findings. Testing the own team gives I, not R.
 - **Leading questions** in the script. Re-read every question: does it

@@ -75,6 +75,10 @@ Kit (`/home/user/od/CATALOG.md` existiert).
 
 ## Typische Fehler
 
+- **Projektverlauf erhalten.** Keine Dateien früherer Phasen löschen,
+  umbenennen oder überschreiben (`wireframe.html` bleibt neben
+  `index.html` bestehen); vor einem Neuaufbau die alte Fassung als
+  `<name>-v1.html` sichern.
 - Englische Platzhalter („Get started“, „Learn more“) bleiben stehen.
   Übersetze alle sichtbaren Texte.
 - Gendergerechte Sprache: Folge den Vorgaben der Studierenden; ohne

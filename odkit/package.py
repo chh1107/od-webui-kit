@@ -237,6 +237,7 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             shipped=shipped,
             origin=b.origin(cur.upstreams) if b.kind == "upstream" else None,
             extra_notes=b.notes,
+            output=b.output,
         )
         dst = skills_root / res.name
         dst.mkdir(parents=True, exist_ok=True)

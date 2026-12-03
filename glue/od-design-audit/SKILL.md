@@ -96,8 +96,10 @@ once per chat), read the prototype, audit, report, then fix only if asked.
    - What already works (2–3 points, so the student knows what to keep).
    In chat, give the two scores, the top three findings and the quick
    wins, and link the file.
-7. **Fix (only when asked).** Copy the original to `index-before-audit.html`
-   first. Fix one finding at a time with `replace_file_content`, inside the
+7. **Fix (only when asked).** Save the current file as
+   `<name>-v1.html` first (next free number), so the pre-audit version
+   stays. Never touch `wireframe.html` or other files you aren't fixing.
+   Fix one finding at a time with `replace_file_content`, inside the
    brand's tokens; re-read the changed region; tick the finding off in
    `design-audit.md` with a one-line "fixed: …". Stop after the quick wins
    and high findings, then ask before continuing.
@@ -106,6 +108,10 @@ once per chat), read the prototype, audit, report, then fix only if asked.
 
 ## Pitfalls
 
+- **Keep the project's history.** Never delete, rename or overwrite a
+  file you didn't create in this step, and never `rm` or `mv` in project
+  folders unless the student explicitly asks. The audit reads the
+  prototype; it only changes it in step 7, after saving a `-v1` copy.
 - **Taste is not a finding.** Every finding names a rule from the
   references or the brand's DESIGN.md, and a concrete fix.
 - **Brand wins.** If the chosen design system prescribes something the
