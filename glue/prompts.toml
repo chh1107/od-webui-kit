@@ -1,0 +1,103 @@
+# Slash commands for Open WebUI (Workspace → Prompts → Import JSON).
+# The build turns this file into dist/openwebui/prompts.json.
+#
+#   command   letters, digits, - and _ only (typed as /<command>); must be
+#             unique on the Open WebUI instance, so the kit prefixes "od-"
+#   name      title shown in the / menu
+#   phase     studio phase id from curation.toml (for docs; optional)
+#   content   text sent to the model; {{name | type:…}} fields become a form
+#             (see https://docs.openwebui.com/features/workspace/prompts)
+#
+# Each prompt names the skill to load, so the right workflow runs even on a
+# model without the system prompt.
+
+[[prompt]]
+command = "od-studio-tour"
+name = "Design Studio: what can you do?"
+phase = "*"
+content = """Load the skill `od-design-studio` and read `/home/user/od/STUDIO-MAP.md`.
+Explain the studio to me as a short list of phases with one example request each, then what you cannot do. Answer in {{language | select:options=["English","Deutsch"]:default="English"}}.
+Then look at my project folder (`~/projects/`) and tell me which phase I'm in and what I could do next."""
+
+[[prompt]]
+command = "od-hmw-check"
+name = "Frame: check my HMW question"
+phase = "frame"
+content = """Load the skill `od-ideation` and do only step 1 (check the frame).
+
+Company: {{company | text:required}}
+Product or service: {{product | text:required}}
+Customer: {{customer | text:placeholder="Who uses or buys it?":required}}
+Job to be done: {{job | textarea:placeholder="When I …, I want to …, so I can …":required}}
+My HMW question: {{hmw | text:placeholder="How might we …?":required}}
+Project folder name: {{slug | text:placeholder="short-name, e.g. bahn-commuter":required}}
+
+Check the job and the HMW, offer broad / medium / narrow versions and let me choose. Save everything to `brief.md` in my project folder."""
+
+[[prompt]]
+command = "od-ideate"
+name = "Ideate: generate ideas for my HMW"
+phase = "ideate"
+content = """Load the skill `od-ideation` and run step 2 (generate) with me for the project `{{slug | text:required}}`. Read its `brief.md` first.
+
+Methods: {{methods | select:options=["Pick suitable methods for me","Crazy 8s","SCAMPER","Reverse brainstorming","Analogies from other industries (Synectics)","Brainwriting 6-3-5"]:default="Pick suitable methods for me"}}
+Team size: {{team | number:min=1:max=8:default=1}}
+Target number of ideas: {{count | number:min=10:max=50:default=20}}
+
+Ask for my ideas before adding yours, and tag who had which idea. No judging yet. Save `ideas.md` as we go."""
+
+[[prompt]]
+command = "od-select"
+name = "Select: cluster, rate and pick concepts"
+phase = "select"
+content = """Load the skill `od-ideation` and run steps 3 and 4 (converge, write up) for the project `{{slug | text:required}}`, using its `ideas.md`.
+Ask for my favourites first, rate the shortlist on desirability, feasibility and viability, run the assumption check, and write the chosen concept(s) to `concepts.md`."""
+
+[[prompt]]
+command = "od-sharpen"
+name = "Sharpen: turn my concept into a build brief"
+phase = "sharpen"
+content = """Load the skill `od-brainstorming` for the project `{{slug | text:required}}`. Read `brief.md` and `concepts.md` first; the concept I want to build is {{concept | text:placeholder="name from concepts.md (optional)"}}.
+Then help me with the value proposition and headline using `od-copywriting`. Save the agreed brief as `concept-brief.md`."""
+
+[[prompt]]
+command = "od-prototype"
+name = "Prototype: build my concept"
+phase = "prototype"
+content = """Load the skill `od-design-studio` and build a {{fidelity | select:options=["low-fidelity wireframe","clickable prototype"]:default="clickable prototype"}} for the project `{{slug | text:required}}` from its `concept-brief.md` (or `concepts.md`).
+
+Format: {{format | select:options=["Landing page","Mobile app screens","Web app / dashboard","Pick for me"]:default="Pick for me"}}
+Style: {{brand | select:options=["Pick a fitting design system","default","minimal","corporate","editorial","stripe","notion","airbnb","apple","duolingo","spotify","ibm","vercel","shopify","nike","linear-app","My own brand (I'll describe it)"]:default="Pick a fitting design system"}}
+
+Include the empty, loading and error states, and tell me how to preview it."""
+
+[[prompt]]
+command = "od-audit"
+name = "Test: audit my design"
+phase = "test"
+content = """Load the skill `od-design-audit` and audit `{{file | text:default="index.html"}}` in the project `{{slug | text:required}}`. Write `design-audit.md`, then give me the two scores, the top three findings and the quick wins. Don't fix anything until I ask."""
+
+[[prompt]]
+command = "od-test-plan"
+name = "Test: plan a user test"
+phase = "test"
+content = """Load the skill `od-test-plan` and prepare a test of the prototype in the project `{{slug | text:required}}` with {{participants | number:min=3:max=8:default=5}} participants.
+Who are they? {{who | text:placeholder="e.g. commuters who drive to campus":required}}
+Write `test-plan.md` with goals, screener, tasks, script, consent note, observation sheet and success criteria."""
+
+[[prompt]]
+command = "od-findings"
+name = "Test: analyse my test notes"
+phase = "test"
+content = """Load the skill `od-test-plan` and run the analysis part for the project `{{slug | text:required}}`. Use only these notes (and any files in `notes/`), don't invent anything:
+
+{{notes | textarea:placeholder="Paste your notes per participant (P1, P2, …)"}}
+
+Build `findings.html` with the issues by severity, what worked, and 3–5 recommended changes."""
+
+[[prompt]]
+command = "od-pitch"
+name = "Pitch: build my pitch deck"
+phase = "pitch"
+content = """Load the skill `od-design-studio`, then the deck skill `{{deck | select:options=["od-simple-deck","od-html-ppt-pitch-deck","od-html-ppt-product-launch","od-kami-deck"]:default="od-simple-deck"}}`, and build a {{minutes | number:min=2:max=20:default=5}}-minute pitch for the project `{{slug | text:required}}`.
+Use the project files as the story: the challenge and HMW (`brief.md`), the concept (`concept-brief.md`), the prototype (`index.html`) and test findings if they exist. Mark any number without a source as an example. Audience: {{audience | text:placeholder="e.g. the company's management board":required}}"""

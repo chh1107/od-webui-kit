@@ -36,6 +36,7 @@ class BuildReport:
     upstreams: dict[str, dict] = field(default_factory=dict)
     fonts: dict[str, dict] = field(default_factory=dict)
     brand_fonts: dict[str, dict] = field(default_factory=dict)
+    prompts: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -290,6 +291,15 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             target = out / "openwebui" / "system-prompt.md"
             shutil.copy2(prompt, target)
             _retarget_home(target, cur.home)
+        prompts_toml = glue_dir / "prompts.toml"
+        if prompts_toml.is_file():
+            prompts = load_prompts(prompts_toml, cur)
+            text = json.dumps(prompts, indent=2, ensure_ascii=False) + "\n"
+            if cur.home != "/home/user":
+                text = text.replace("/home/user/", cur.home.rstrip("/") + "/")
+            (out / "openwebui").mkdir(parents=True, exist_ok=True)
+            (out / "openwebui" / "prompts.json").write_text(text, encoding="utf-8")
+            report.prompts = [p["command"] for p in prompts]
         agents = glue_dir / "AGENTS.md"
         if agents.is_file():
             # Open WebUI injects ~/AGENTS.md of the terminal user into every chat.
@@ -323,6 +333,7 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
         "upstreams": report.upstreams,
         "fonts": report.fonts,
         "brand_fonts": report.brand_fonts,
+        "prompts": report.prompts,
         "warnings": report.warnings,
     }
     (out / "build-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -399,6 +410,32 @@ def extract_section(path: Path, ex: Extract) -> str:
         except StopIteration:
             raise ValueError(f"end heading {ex.end!r} not found after start in {path.name}") from None
     return "\n".join(lines[i:j])
+
+
+_COMMAND_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+_FIELD_RE = re.compile(r"\{\{\s*([a-zA-Z_][\w]*)\s*(?:\|[^}]*)?\}\}")
+
+
+def load_prompts(path: Path, cur: Curation) -> list[dict]:
+    """Read glue/prompts.toml into Open WebUI's prompt import format."""
+    import tomllib
+
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    out, seen = [], set()
+    phase_ids = {p.id for p in cur.phases} | {"*"}
+    for raw in data.get("prompt", []):
+        cmd, name, content = raw.get("command", ""), raw.get("name", ""), raw.get("content", "")
+        if not _COMMAND_RE.match(cmd):
+            raise ValueError(f"prompt {cmd!r}: command may only contain letters, digits, - and _")
+        if cmd in seen:
+            raise ValueError(f"prompt {cmd!r} listed twice")
+        if not name or not content.strip():
+            raise ValueError(f"prompt {cmd!r}: name and content are required")
+        if raw.get("phase") and raw["phase"] not in phase_ids:
+            raise ValueError(f"prompt {cmd!r}: unknown phase {raw['phase']!r}")
+        seen.add(cmd)
+        out.append({"command": cmd, "name": name, "content": content.strip()})
+    return out
 
 
 def _retarget_home(path: Path, home: str) -> None:

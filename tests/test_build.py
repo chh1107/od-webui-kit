@@ -72,6 +72,21 @@ class BuildTests(unittest.TestCase):
                     expected.add(g.name)
         self.assertEqual(names, expected)
 
+    def test_prompts_json(self):
+        prompts = json.loads((self.out / "openwebui" / "prompts.json").read_text(encoding="utf-8"))
+        built = {p.name for p in self.skill_dirs()}
+        cmds = [p["command"] for p in prompts]
+        self.assertEqual(len(cmds), len(set(cmds)))
+        for p in prompts:
+            with self.subTest(prompt=p["command"]):
+                self.assertEqual(set(p), {"command", "name", "content"})
+                self.assertRegex(p["command"], r"^[a-zA-Z0-9_-]+$")
+                for skill in re.findall(r"`(od-[\w-]+)`", p["content"]):
+                    self.assertIn(skill, built, f"prompt names missing skill {skill}")
+                # Open WebUI's form syntax: {{name | type:...}}; select needs a JSON options list.
+                for name, typ in re.findall(r"{{\s*([^|}\s]+)\s*\|\s*([a-z-]+)", p["content"]):
+                    self.assertIn(typ, {"text", "textarea", "select", "number", "checkbox", "date", "url"}, name)
+
     def test_studio_map(self):
         text = (self.od / "STUDIO-MAP.md").read_text(encoding="utf-8")
         built = {p.name for p in self.skill_dirs()}
