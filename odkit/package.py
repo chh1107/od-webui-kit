@@ -300,6 +300,16 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             (out / "openwebui").mkdir(parents=True, exist_ok=True)
             (out / "openwebui" / "prompts.json").write_text(text, encoding="utf-8")
             report.prompts = [p["command"] for p in prompts]
+        persona_prompt = glue_dir / "persona-system-prompt.md"
+        if persona_prompt.is_file():
+            (out / "openwebui").mkdir(parents=True, exist_ok=True)
+            target = out / "openwebui" / "persona-system-prompt.md"
+            shutil.copy2(persona_prompt, target)
+            _retarget_home(target, cur.home)
+        tools_dir = glue_dir / "tools"
+        if tools_dir.is_dir():
+            for f in copy_tree(tools_dir, od_root / "tools", []):
+                f.chmod(0o755 if f.suffix == ".py" else 0o644)
         agents = glue_dir / "AGENTS.md"
         if agents.is_file():
             # Open WebUI injects ~/AGENTS.md of the terminal user into every chat.
@@ -459,7 +469,7 @@ def write_skills_zip(skills_root: Path, target: Path) -> None:
 STUDIO_LIMITS = [
     "No live backend, database, login or real form submissions: prototypes are self-contained HTML/CSS/JS and interactions are simulated.",
     "No image, video or audio generation: visuals are built with CSS, SVG and labelled placeholders, or with images the student uploads.",
-    "No real users: the studio prepares tests and analyses notes, but the student runs the sessions (`od-test-plan`).",
+    "No real users: the studio prepares tests and analyses notes, but the student runs the sessions (`od-test-plan`). Persona interviews (`od-persona-lab`, run in the Persona model) are synthetic evidence: always labelled, counted across separate runs, and kept apart from real participants.",
     "No invented facts: market sizes, quotes and traction figures need a source; example values are labelled as examples.",
     "No brand fonts: proprietary typefaces are replaced by open look-alikes (see each brand's `FONTS.md`).",
 ]

@@ -87,14 +87,17 @@ customer), **major** (slowed down, confused, needed help), **minor**
 2. Per task, count completions and list issues. Merge issues seen across
    participants, and rate each with the severity scale and how many
    people hit it.
-3. Compare against the success criteria and the original assumptions:
+3. Keep synthetic persona results (`personas/studies/`) out of these
+   counts. You may compare them in a separate paragraph ("the synthetic
+   study predicted X; real participants did Y").
+4. Compare against the success criteria and the original assumptions:
    which were confirmed, which were refuted, which are still open?
-4. Recommend 3–5 changes, most severe first, each tied to evidence
+5. Recommend 3–5 changes, most severe first, each tied to evidence
    ("P2 and P4 …"). Keep what worked.
-5. Build `findings.html` with `od-research-decision-room` (evidence
+6. Build `findings.html` with `od-research-decision-room` (evidence
    ledger, themes, decisions), or write `findings.md` if the student
    prefers text.
-6. Suggest the next step: fix the prototype (`od-design-studio`), test
+7. Suggest the next step: fix the prototype (`od-design-studio`), test
    again, or move on to the pitch with the evidence.
 
 ## Pitfalls

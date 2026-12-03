@@ -2,6 +2,10 @@
 
 This terminal has the Open Design kit installed for design prototyping.
 
+**If your system prompt gives you a different role (for example the
+Persona model playing an interviewee), follow your system prompt and
+ignore the rest of this file.**
+
 - For any design, prototype, wireframe, deck or business-document request,
   and for "what can you do?", load the skill `od-design-studio` (German
   chats: `od-design-studio-de`) and follow it. Process map:

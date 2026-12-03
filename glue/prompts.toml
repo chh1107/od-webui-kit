@@ -54,6 +54,49 @@ content = """Load the skill `od-ideation` and run steps 3 and 4 (converge, write
 Ask for my favourites first, rate the shortlist on desirability, feasibility and viability, run the assumption check, and write the chosen concept(s) to `concepts.md`."""
 
 [[prompt]]
+command = "od-personas"
+name = "Personas: build situation personas"
+phase = "frame"
+content = """Load the skill `od-persona-lab` and do step 1 (build situation personas) for the project `{{slug | text:required}}`. Read its `brief.md` first.
+
+Evidence I have (optional, paste reviews, notes or quotes):
+{{evidence | textarea:placeholder="Paste anything real you know about these customers"}}
+
+Propose 3–4 situation personas plus one rejecter, tag every trait as evidence or assumption, and save `personas/personas.md`."""
+
+[[prompt]]
+command = "od-persona-study"
+name = "Personas: plan a synthetic interview study"
+phase = "select"
+content = """Load the skill `od-persona-lab` and do step 2 (plan a study) for the project `{{slug | text:required}}`.
+
+Mode: {{mode | select:options=["concept-reaction","explore-sample","explore-practice"]:default="concept-reaction"}}
+Personas (ids from personas.md, comma-separated; empty = suggest 2): {{personas | text}}
+Runs per persona: {{runs | number:min=1:max=10:default=3}}
+
+Write study.md, study.json and the cards, run `persona_lab.py plan`, and give me the run codes with instructions for the Persona chats."""
+
+[[prompt]]
+command = "od-persona-status"
+name = "Personas: which runs are missing?"
+phase = "select"
+content = """Load the skill `od-persona-lab` and do step 3 (status) for the study `{{study | text:placeholder="e.g. s1-concepts":required}}` in the project `{{slug | text:required}}`. List the missing run codes so I can copy them."""
+
+[[prompt]]
+command = "od-persona-debrief"
+name = "Personas: analyse the synthetic runs"
+phase = "select"
+content = """Load the skill `od-persona-lab` and do step 4 (analyse) for the study `{{study | text:placeholder="e.g. s1-concepts":required}}` in the project `{{slug | text:required}}`. Code the text answers, run `persona_lab.py stats`, and write `synthesis.md` with the SYNTHETIC label, the sample line, counts and warnings."""
+
+[[prompt]]
+command = "od-persona-run"
+name = "Persona model: run one interview"
+phase = "select"
+content = """Run code: {{run_code | text:placeholder="project/study/persona/r01":required}}
+
+(Use this in a new chat with the **Persona** model, one run per chat.)"""
+
+[[prompt]]
 command = "od-sharpen"
 name = "Sharpen: turn my concept into a build brief"
 phase = "sharpen"

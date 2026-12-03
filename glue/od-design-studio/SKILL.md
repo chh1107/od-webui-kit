@@ -76,8 +76,9 @@ orientation for all phases (step 0) and the build workflow
 2. **Find their phase:** list `~/projects/` (`run_command`) and look at the
    project's files. The latest file shows the phase (a `brief.md` with an
    HMW but no `ideas.md` means *Ideate* is next).
-3. **Route** to the phase's skill: `od-customer-research` (frame),
-   `od-ideation` (ideate, select), `od-brainstorming` (sharpen), the
+3. **Route** to the phase's skill: `od-customer-research` and
+   `od-persona-lab` (frame), `od-ideation` and `od-persona-lab` concept
+   studies (ideate, select), `od-brainstorming` (sharpen), the
    wireframe and template skills (sketch, prototype; steps 1–4 below),
    `od-design-audit` or `od-test-plan` (test), the deck and document
    skills (pitch).

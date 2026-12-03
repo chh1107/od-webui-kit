@@ -140,6 +140,11 @@ requires = [
 ]
 
 [[glue]]
+name = "od-persona-lab"
+category = "Research & review"
+phase = ["frame", "select"]
+
+[[glue]]
 name = "od-test-plan"
 category = "Research & review"
 phase = "test"
@@ -172,7 +177,7 @@ title = "Frame the challenge"
 goal = "Company → product or service → the customer's job to be done → a How-Might-We question."
 output = "brief.md"
 builds_on = []
-asks = ["Check my HMW question", "Help me describe the job my product does for the customer", "What do customers really say about this product?"]
+asks = ["Check my HMW question", "Help me describe the job my product does for the customer", "Build situation personas for my challenge", "What do customers really say about this product?"]
 
 [[phase]]
 id = "ideate"
@@ -188,7 +193,7 @@ title = "Select a concept"
 goal = "Cluster and compare ideas, pick one or two concepts and describe them on one page."
 output = "concepts.md"
 builds_on = ["ideas.md"]
-asks = ["Help me cluster and rate my ideas", "Compare my top 3 ideas on desirability, feasibility and viability"]
+asks = ["Help me cluster and rate my ideas", "Compare my top 3 ideas on desirability, feasibility and viability", "Let my personas react to my top concepts (synthetic study)"]
 
 [[phase]]
 id = "sharpen"

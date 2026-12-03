@@ -111,16 +111,21 @@ Product and service routing (use instead of the advertising table in
    cluster map.
 2. **Dot vote:** ask the student (or their team) for their 3–5 favourites
    first. Then give your own view, briefly.
-3. **Rate the shortlist** (5–8 ideas) from 1 to 5 on:
+3. If a synthetic persona study exists for these concepts
+   (`personas/studies/*/synthesis.md`), use its counts as one labelled
+   input to desirability ("synthetic: 4 of 6 runs chose B"), next to the
+   student's judgement and any real evidence; offer `od-persona-lab` if
+   the student wants one.
+4. **Rate the shortlist** (5–8 ideas) from 1 to 5 on:
    - **Desirability:** does it do the customer's job better than today's
      alternatives?
    - **Feasibility:** could the company build or run it with what it has?
    - **Viability:** could it make or save money, or strengthen the brand?
    Add one line of reasoning per score. Plot impact against effort if the
    student wants a visual.
-4. Run a quick **assumption check** (`insight-mining.md` §6) on the top 2–3:
+5. Run a quick **assumption check** (`insight-mining.md` §6) on the top 2–3:
    what must be true for this to work, and how could it be tested cheaply?
-5. The student picks 1–2 concepts. Respect their choice even if your
+6. The student picks 1–2 concepts. Respect their choice even if your
    ratings differ; say why you'd have picked differently, once.
 
 ### 4. Write up
