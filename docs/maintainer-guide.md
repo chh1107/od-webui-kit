@@ -196,6 +196,16 @@ aside and run `diff -r old-dist/terminal dist/terminal`).
   student and teacher guides.
 - The "cannot do" list is `STUDIO_LIMITS` in `odkit/package.py`.
 
+### Evidence labels
+
+`[[evidence_label]]` in `curation.toml` (`letter`, `name`, `meaning`,
+`source`, `example`) → `od/LABELS.md` (`render_labels` in
+`odkit/package.py`) and a summary in `STUDIO-MAP.md`. Skills, prompts and
+the Persona model refer to `LABELS.md` and use `[L]` / `[L: source]`
+with these letters only; `test_evidence_labels` fails on undefined
+letters. The persona tool's label is `EVIDENCE_LABEL` in
+`glue/tools/persona_lab.py` (S); change it there too if the scale changes.
+
 ### Persona lab
 
 - `glue/od-persona-lab/` (Design Studio side), `glue/persona-system-prompt.md`

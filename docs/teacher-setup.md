@@ -258,18 +258,37 @@ hand-ins.
 | Phase | Typical session | Good hand-in | What to look for |
 |---|---|---|---|
 | Frame | company, product, job to be done, HMW | `brief.md` | job written from the customer's view; HMW neither a business goal nor a solution |
-| Ideate | one session, methods in pairs or teams | `ideas.md` | volume (15–30), variety of methods, the student's own ideas tagged `[S]` |
-| Select | short, can follow ideation | `concepts.md` | reasoned scores, riskiest assumptions named |
+| Ideate | one session, methods in pairs or teams | `ideas.md` | volume (15–30), variety of methods, the team's own ideas (Origin column: team / AI / team + AI) |
+| Select | short, can follow ideation | `concepts.md` | reasoned scores with evidence labels side by side, riskiest assumptions named `[A]` |
 | Sharpen | value proposition, scope | `concept-brief.md` | one clear promise; scope a prototype can show |
 | Sketch | wireframes | `wireframe.html` | flow before polish |
 | Prototype | build and iterate | `index.html` | states beyond the happy path; brand used consistently |
-| Test | audit, test plan, test sessions (outside the chat), analysis | `design-audit.md`, `test-plan.md`, `findings.html` | neutral tasks; evidence-based findings (no invented results) |
-| Pitch | story from challenge to evidence | `deck.html` | claims backed by the earlier files |
+| Test | audit, test plan, test sessions (outside the chat), analysis | `design-audit.md`, `test-plan.md`, `findings.html` | neutral tasks; R sessions with people outside the team, I pilots kept separate; audit findings marked S with the team's I verdict |
+| Pitch | story from challenge to evidence | `deck.html` | key claims show their evidence labels |
 
 **Entering mid-way.** Students who framed their challenge in class (as
 in the default flow) start with `/od-hmw-check`; it writes `brief.md`
 from the form, so later phases have the context. The studio detects the
 phase from the files in the project folder and suggests the next step.
+
+**Evidence labels.** The studio uses the course's scale everywhere,
+configured in `[[evidence_label]]` in `curation.toml` and written to
+`~/od/LABELS.md`, which every skill reads:
+
+| Label | Meaning |
+|---|---|
+| **A** | An assumption that your team believes. |
+| **S** | Synthetic evidence from an AI tool (persona runs, AI audits and ratings). |
+| **I** | Internal review by a member of your own team. |
+| **D** | A published or documented source (reviews, statistics, reports, articles, company data). |
+| **R** | A real, voluntary conversation outside the team; students from other teams count as R, since every team works on its own company case. |
+
+S, I, D and R name their source (`[R: P3, 5 Dec]`). Levels are reported
+side by side and never merged into one score. Who proposed an idea is a
+separate *Origin* (team / AI / team + AI) and never uses these letters.
+Demo numbers in prototypes are tagged `[example]`. To change the scale,
+edit the `[[evidence_label]]` list and rebuild; the tests reject skills
+that use undefined letters.
 
 **Synthetic interviews (persona studies).** Students build situation
 personas in Design Studio (`/od-personas`), plan a study
@@ -279,15 +298,16 @@ Studio (`/od-persona-debrief`). The numbers come from
 `~/od/tools/persona_lab.py`, not from the model. Synthetic results count
 as evidence in the course when:
 
-- they are labelled **synthetic** (the analysis starts with a
-  SYNTHETIC box, quotes carry `[synthetic, <run code>]`);
+- they are labelled **S** (the analysis starts with a SYNTHETIC (S) box,
+  quotes carry `[S: <run code>]`);
 - they come from **separate runs** (one Persona chat per run; the tool
   warns about near-identical runs);
 - they are reported with the **sample line** (runs per persona, model)
   and as counts, not percentages;
-- they stay **separate from real participants** in every document.
+- they are reported **next to** A, I, D and R evidence, never merged with
+  real participants' counts.
 
-Good hand-ins: `personas/personas.md` (with evidence/assumption tags),
+Good hand-ins: `personas/personas.md` (every trait with its evidence label),
 the study's `study.md`, `synthesis.md` and `stats.html`. Practice runs
 (`explore-practice`) are for interview training and are not counted.
 

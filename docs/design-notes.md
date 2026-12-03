@@ -289,7 +289,7 @@ Google Fonts links in their own `example.html` previews or seed templates
 - **Open Terminal listing:** every generated skill's name and description
   read the same in the kit parser and in Open Terminal's
   `parse_skill_frontmatter`.
-- **Test suite** (`python3 -m unittest`, 66 tests): parser cases; rewrite
+- **Test suite** (`python3 -m unittest`, 70 tests): parser cases; rewrite
   rules; curation validation; a full build against the real checkout that
   checks Open WebUI name/description and size limits, that every
   referenced `/home/user/od/...` and `.agents/...` path exists, that no
@@ -421,6 +421,27 @@ brief) and none for testing with real users.
   - Situation personas tag each trait as evidence or assumption, and
     include a rejecter, to counter the agreeable, averaged answers
     language models tend to give.
+- **The course's evidence scale as the studio's one label system.** The
+  class uses A (assumption), S (synthetic, from an AI tool), I (internal
+  review by a team member) and R (real, voluntary conversation outside
+  the course; students from other teams count, since each team has its
+  own company case), plus D (documented or published source), added for
+  desk research. The kit had mixed conventions, including `[S]` for
+  *student* ideas, which clashed with the class's S = synthetic. Now:
+  - the scale lives in `[[evidence_label]]` in `curation.toml`; the build
+    writes `od/LABELS.md` (definitions, required source per label,
+    examples, rules) and a summary into `STUDIO-MAP.md`; skills refer to
+    `LABELS.md` instead of repeating letters;
+  - levels are reported side by side and never merged or averaged;
+  - AI audits, ratings and persona runs are S; the team's verdict on them
+    is I; tests with the own team are I, outside people R;
+  - who proposed an idea is an *Origin* column (team / AI / team + AI),
+    not an evidence label, so idea authorship can't be mistaken for
+    evidence;
+  - `[example]` (demo values), `[NEED: …]` (copywriting) and the Persona
+    chat speaker tags stay outside the scale;
+  - a build test rejects bracket labels with undefined letters and the
+    retired `[AI]` / `[synthetic, …]` tags.
 - **No course state in the build.** A "current phase" setting was
   considered and left out: the studio infers the phase from the student's
   files, and the teacher steers the class, not the kit.

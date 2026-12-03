@@ -24,6 +24,10 @@ for Open WebUI:
   TypeScript, so it doesn't drift.
 - **A catalog** (`~/od/CATALOG.md`) lists all skills and brands for the
   model and for students.
+- **Evidence labels** (`~/od/LABELS.md`), configurable in `curation.toml`:
+  the course's scale (A assumption, S synthetic, I internal review,
+  D documented source, R real conversation), used by every skill to tag
+  claims, quotes and results, reported side by side, never merged.
 - **A studio map** (`~/od/STUDIO-MAP.md`) describes the eight phases
   (frame → ideate → select → sharpen → sketch → prototype → test → pitch),
   what each leaves behind, which skills help, and what the studio can't
@@ -114,6 +118,7 @@ dist/
 │   └── od/
 │       ├── CATALOG.md
 │       ├── STUDIO-MAP.md         phases, outputs, skills, limits
+│       ├── LABELS.md             evidence labels (A / S / I / D / R) and rules
 │       ├── design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md,components.*}
 │       ├── fonts/<id>/           open web fonts: font.css + woff2 + OFL LICENSE
 │       ├── craft/*.md

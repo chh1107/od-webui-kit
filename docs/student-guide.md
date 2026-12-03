@@ -54,6 +54,29 @@ You can start at any phase, and you can always ask **"What's next?"**.
    then paste your notes into `/od-findings`.
 7. `/od-pitch` → a 5-minute deck for the company's management.
 
+## Evidence labels
+
+The studio uses the evidence labels from class. Every claim, quote and
+result in your project files gets one:
+
+| Label | Meaning | Example |
+|---|---|---|
+| **A** | An assumption that your team believes. | Commuters check the app only when a delay is announced. `[A]` |
+| **S** | Synthetic evidence from an AI tool. | 4 of 6 synthetic runs chose concept B. `[S: s1-concepts]` |
+| **I** | Internal review by a member of your own team. | The reward screen is hard to find. `[I: Anna, 3 Dec]` |
+| **D** | A published or documented source (reviews, statistics, reports, articles). | Many reviewers miss connection info. `[D: app-store reviews, Nov 2026]` |
+| **R** | A real, voluntary conversation outside your team. Students from other teams count as R. | "I just take the car." `[R: P3, 5 Dec]` |
+
+- Report the levels **side by side**, never merged: "R 3 of 5 · S 4 of
+  6 runs · I 2 of 3".
+- The studio's own audits and ratings are **S**; your team's judgement of
+  them is **I**.
+- Who had an idea is not an evidence label: `ideas.md` has an **Origin**
+  column (team / AI / team + AI).
+- Invented demo numbers in prototypes are tagged `[example]`.
+
+The full rules are in `~/od/LABELS.md`.
+
 ## Synthetic interviews with situation personas
 
 Situation personas describe a person **in a situation** (what just
@@ -64,8 +87,8 @@ interview **several times, each in its own chat**, and the studio counts
 the answers.
 
 1. **Design Studio:** `/od-personas` → `personas/personas.md`. Every trait
-   is marked *evidence* (with a source) or *assumption*. Correct what
-   feels wrong.
+   carries an evidence label (mostly **A**, plus **D** or **R** where you
+   have sources). Correct what feels wrong.
 2. **Design Studio:** `/od-persona-study` → choose the mode (*concept
    reaction*: personas react to your concepts; *explore-sample*: the same
    exploratory questions every time; *explore-practice*: you practise
@@ -82,10 +105,10 @@ the answers.
 
 Rules when you use the results:
 
-- Always say **synthetic**, with the sample: "4 of 6 synthetic runs (2
-  personas × 3, Persona model) chose concept B".
-- Quote personas only with the label `[synthetic]`.
-- Keep synthetic results separate from what real people told you.
+- Label the results **S**, with the sample: "4 of 6 synthetic runs (2
+  personas × 3, Persona model) chose concept B `[S: s1-concepts]`".
+- Quote personas with their run code: `[S: late-commuter/r02]`.
+- Report S next to your R, D and I evidence, never added to it.
 - A synthetic study shows tendencies and questions worth checking with
   real people; it is not proof.
 
@@ -112,9 +135,10 @@ and styles in `~/od/CATALOG.md`.
 - No AI image generation: visuals are built in code, with placeholders, or
   from images you upload.
 - No real users: it prepares your test and analyses your notes, but you
-  run the sessions. Persona interviews are simulations and always marked
-  as synthetic.
-- No invented facts: numbers without a source are marked as examples.
+  run the sessions. Persona interviews are simulations and always
+  labelled **S**.
+- No invented facts: claims carry an evidence label, and demo numbers
+  are tagged `[example]`.
 
 ## Styles (design systems)
 
@@ -151,8 +175,8 @@ reference website.
 
 ## Good to know
 
-- Example numbers in prototypes are marked as examples. Replace them with
-  your real data before presenting.
+- Demo numbers in prototypes are tagged `[example]`. Replace them with
+  your real data (and its label) before presenting.
 - The AI can be wrong. Check facts, legal texts (imprint, privacy) and
   numbers yourself.
 - Brand styles are for learning and prototyping. Don't present your work
@@ -222,6 +246,29 @@ Du kannst in jeder Phase einsteigen und jederzeit fragen: **„Wie geht es weite
    Pendelnden und gibst deine Notizen in `/od-findings` ein.
 7. `/od-pitch` → ein 5-Minuten-Deck für die Geschäftsführung.
 
+## Belegkennzeichen
+
+Das Studio verwendet die Belegkennzeichen aus dem Kurs. Jede Aussage,
+jedes Zitat und jedes Ergebnis in deinen Projektdateien bekommt eines:
+
+| Kennzeichen | Bedeutung | Beispiel |
+|---|---|---|
+| **A** | Eine Annahme, die euer Team für richtig hält. | Pendelnde öffnen die App nur, wenn eine Verspätung angekündigt ist. `[A]` |
+| **S** | Synthetischer Beleg aus einem KI-Werkzeug. | 4 von 6 synthetischen Durchläufen wählten Konzept B. `[S: s1-concepts]` |
+| **I** | Interne Prüfung durch ein Mitglied eures Teams. | Der Prämien-Screen ist schwer zu finden. `[I: Anna, 3. Dez.]` |
+| **D** | Eine veröffentlichte oder dokumentierte Quelle (Bewertungen, Statistiken, Berichte, Artikel). | Viele Bewertungen vermissen Anschlussinfos. `[D: App-Store-Bewertungen, Nov. 2026]` |
+| **R** | Ein echtes, freiwilliges Gespräch außerhalb eures Teams. Studierende anderer Teams zählen als R. | „Ich nehme dann einfach das Auto.“ `[R: P3, 5. Dez.]` |
+
+- Die Stufen **nebeneinander** angeben, nie zusammenrechnen: „R 3 von 5 ·
+  S 4 von 6 Durchläufen · I 2 von 3“.
+- Audits und Bewertungen des Studios sind **S**; euer Urteil darüber ist
+  **I**.
+- Wer eine Idee hatte, ist kein Belegkennzeichen: `ideas.md` hat eine
+  Spalte **Herkunft** (Team / KI / Team + KI).
+- Erfundene Beispielzahlen in Prototypen werden mit `[example]` markiert.
+
+Alle Regeln stehen in `~/od/LABELS.md`.
+
 ## Synthetische Interviews mit Situations-Personas
 
 Situations-Personas beschreiben eine Person **in einer Situation** (was
@@ -232,8 +279,8 @@ aussagt, führst du dasselbe Interview **mehrmals in jeweils eigenen Chats**
 durch, und das Studio zählt die Antworten.
 
 1. **Design Studio:** `/od-personas` → `personas/personas.md`. Jede
-   Eigenschaft ist als *Beleg* (mit Quelle) oder *Annahme* markiert.
-   Korrigiere, was nicht passt.
+   Eigenschaft trägt ein Belegkennzeichen (meist **A**, dazu **D** oder
+   **R**, wo du Quellen hast). Korrigiere, was nicht passt.
 2. **Design Studio:** `/od-persona-study` → Modus wählen (*concept
    reaction*: Personas reagieren auf deine Konzepte; *explore-sample*:
    jedes Mal dieselben explorativen Fragen; *explore-practice*: du übst
@@ -250,12 +297,12 @@ durch, und das Studio zählt die Antworten.
 
 Regeln für die Verwendung der Ergebnisse:
 
-- Immer **synthetisch** dazuschreiben, mit Stichprobe: „4 von 6
+- Ergebnisse mit **S** kennzeichnen, mit Stichprobe: „4 von 6
   synthetischen Durchläufen (2 Personas × 3, Persona-Modell) wählten
-  Konzept B“.
-- Personas nur mit der Kennzeichnung `[synthetisch]` zitieren.
-- Synthetische Ergebnisse getrennt von dem halten, was echte Menschen dir
-  gesagt haben.
+  Konzept B `[S: s1-concepts]`“.
+- Personas mit ihrem Run-Code zitieren: `[S: late-commuter/r02]`.
+- S neben deinen R-, D- und I-Belegen angeben, nie mit ihnen
+  zusammenzählen.
 - Eine synthetische Studie zeigt Tendenzen und Fragen, die du mit echten
   Menschen prüfen solltest; sie ist kein Beweis.
 
@@ -283,8 +330,9 @@ Stile in `~/od/CATALOG.md`.
   oder aus Bildern, die du hochlädst.
 - Keine echten Testpersonen: das Studio bereitet deinen Test vor und wertet
   deine Notizen aus, die Sitzungen führst du selbst. Persona-Interviews
-  sind Simulationen und immer als synthetisch gekennzeichnet.
-- Keine erfundenen Fakten: Zahlen ohne Quelle werden als Beispiel markiert.
+  sind Simulationen und immer mit **S** gekennzeichnet.
+- Keine erfundenen Fakten: Aussagen tragen ein Belegkennzeichen, und
+  Beispielzahlen werden mit `[example]` markiert.
 
 ## Stile (Designsysteme)
 
@@ -322,8 +370,8 @@ eine Referenz-Website.
 
 ## Gut zu wissen
 
-- Beispielzahlen im Prototyp sind als Beispiel gekennzeichnet. Ersetze sie
-  vor der Präsentation durch echte Daten.
+- Beispielzahlen im Prototyp sind mit `[example]` markiert. Ersetze sie
+  vor der Präsentation durch echte Daten (mit ihrem Kennzeichen).
 - Die KI kann sich irren. Fakten, Rechtstexte (Impressum, Datenschutz) und
   Zahlen selbst prüfen.
 - Markenstile dienen dem Lernen und Prototyping. Gib deine Arbeit nicht als
