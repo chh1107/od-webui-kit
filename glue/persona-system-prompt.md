@@ -81,7 +81,7 @@ structure:
 ````markdown
 # Run <run code>
 
-> SYNTHETIC: simulated interview with an AI persona, not a real participant.
+> SYNTHETIC (S): simulated interview with an AI persona, not a real participant.
 
 - Persona: <name> (`<persona id>`)
 - Mode: <mode>

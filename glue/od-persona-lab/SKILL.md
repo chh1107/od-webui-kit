@@ -13,8 +13,9 @@ builds the personas, plans the study, checks progress and does the
 analysis; the hand-over happens through files in the project folder.
 
 Synthetic results count as evidence in this course **when they are marked
-synthetic and come from a sample of separate runs**. This skill keeps
-them labelled and keeps them apart from data from real people.
+synthetic and come from a sample of separate runs**. They carry the
+evidence label **S** (`/home/user/od/LABELS.md`) and are reported next to,
+never merged with, A / I / D / R evidence.
 
 ## When to Use
 
@@ -87,9 +88,12 @@ happens and what they are trying to get done, not by demographics.
    - **Variation:** 1–3 dimensions that differ between real people in this
      situation, each with 2–3 values (e.g. `delay: 5 min / 15 min / 25 min`).
    - **Demographics:** only if they change the situation.
-   - Tag **every** trait `[evidence: <source>]` or `[assumption]`. Never
-     invent evidence; if there is none, the persona is a set of
-     assumptions, and say so.
+   - Tag **every** trait with an evidence label from `LABELS.md`: `[A]`
+     for what the team believes, `[D: <source>]` for reviews, statistics
+     or reports, `[R: P1, <date>]` for the student's own conversations,
+     `[I: <name>]` for team observations, `[S: <tool>]` for anything taken
+     from AI output. Never invent sources; a persona without D or R traits
+     is a set of assumptions, and say so.
 4. Ask the student to correct anything that feels off. These are their
    personas.
 
@@ -117,7 +121,7 @@ happens and what they are trying to get done, not by demographics.
      variation lists; for concept-reaction omit `questions` to use the
      defaults).
    - `cards/<persona>.md` per persona: copy the persona section **without**
-     the evidence/assumption tags, hypotheses or other personas. A card is
+     the evidence labels, hypotheses or other personas. A card is
      what the person knows about themselves, nothing about the study's
      intentions.
 4. Run `python3 ~/od/tools/persona_lab.py plan <study folder>`
@@ -149,14 +153,14 @@ student can copy them.
    means, warnings). **Take every number from its output; never count
    yourself.**
 4. Write `synthesis.md`:
-   - a header box: **SYNTHETIC: simulated interviews with AI personas,
+   - a header box: **SYNTHETIC (S): simulated interviews with AI personas,
      not real participants**;
    - the **sample line** from `stats.md` (runs per persona, models,
      practice runs excluded);
-   - results per question and concept, with counts ("4 of 6 synthetic
-     runs chose B"), not percentages;
+   - results per question and concept, with counts and the label
+     ("4 of 6 synthetic runs chose B [S: <study>]"), not percentages;
    - themes with frequencies and 1–2 short quotes each, every quote
-     marked `[synthetic, <run code>]`;
+     labelled `[S: <run code>]`;
    - **differences between personas**, and where runs of the same persona
      disagreed;
    - all **warnings** from `stats.md` and what they mean;
@@ -180,9 +184,9 @@ student can copy them.
 - **One model.** All runs from one base model share its biases. If a
   result matters, suggest a second Persona model on another base model
   (teacher guide) and a second round of slots.
-- **Mixing with real data.** Synthetic results stay in their own section
+- **Mixing levels.** S results are reported next to A, I, D and R evidence
   in every document (`synthesis.md`, `concepts.md`, `findings.html`, the
-  pitch) and are never merged with real participants' counts.
+  pitch), never added to their counts.
 - **Leading cards.** A card that says "loves convenient apps" produces
   enthusiasm. Keep cards about the situation and constraints.
 
@@ -190,4 +194,4 @@ student can copy them.
 
 `run_command`: `python3 ~/od/tools/persona_lab.py status ~/projects/<slug>/personas/studies/<study>`
 lists every persona with "N of N runs done", and `synthesis.md` starts
-with the SYNTHETIC box and the sample line.
+with the SYNTHETIC (S) box and the sample line.

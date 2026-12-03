@@ -22,6 +22,9 @@ interviews or invent test results.
 
 - A prototype in `/home/user/projects/<slug>/` (usually `index.html`),
   ideally `concepts.md` (riskiest assumptions) and `concept-brief.md`.
+- Evidence labels: `/home/user/od/LABELS.md`. Sessions with people
+  outside the team (including students from other teams) give **R**;
+  sessions with the student's own team members give **I**.
 - For interview technique (neutral questions, 5-why laddering,
   recruiting), the `od-customer-research` skill and its
   `references/interviews-and-surveys.md`.
@@ -53,7 +56,9 @@ customer), **major** (slowed down, confused, needed help), **minor**
    understand the reward points without explanation?". Ask the student
    to confirm or change them.
 2. **Participants.** Who fits the target customer, and how many (3–5 is
-   enough to find most major issues). Write a short screener: 3 questions
+   enough to find most major issues). Note for each planned participant
+   whether the session will be **R** (outside the team) or **I** (own team
+   member, as a pilot); only R sessions count as real participants. Write a short screener: 3 questions
    that check someone has the job to be done. Give recruiting tips for a
    student budget (fellow students only if they truly fit, family, online
    communities); use `od-customer-research` for more.
@@ -84,16 +89,17 @@ customer), **major** (slowed down, confused, needed help), **minor**
 
 1. Ask for the notes (pasted, or files in `notes/`). Use only what is in
    the notes; mark gaps; never invent quotes or numbers.
-2. Per task, count completions and list issues. Merge issues seen across
-   participants, and rate each with the severity scale and how many
-   people hit it.
-3. Keep synthetic persona results (`personas/studies/`) out of these
-   counts. You may compare them in a separate paragraph ("the synthetic
-   study predicted X; real participants did Y").
+2. Separate the notes by label: R participants and I pilots. Per task,
+   count completions and list issues for R; report I separately. Merge
+   issues seen across participants, and rate each with the severity scale
+   and how many people hit it.
+3. Keep synthetic persona results (`personas/studies/`, S) out of these
+   counts. You may compare them in a separate paragraph ("S: the persona
+   study predicted X; R: 4 of 5 participants did Y").
 4. Compare against the success criteria and the original assumptions:
    which were confirmed, which were refuted, which are still open?
-5. Recommend 3–5 changes, most severe first, each tied to evidence
-   ("P2 and P4 …"). Keep what worked.
+5. Recommend 3–5 changes, most severe first, each tied to labelled
+   evidence ("[R: P2, P4] …"). Keep what worked.
 6. Build `findings.html` with `od-research-decision-room` (evidence
    ledger, themes, decisions), or write `findings.md` if the student
    prefers text.
@@ -103,7 +109,7 @@ customer), **major** (slowed down, confused, needed help), **minor**
 ## Pitfalls
 
 - **Testing the student's friends who aren't the customer.** Results then
-  say little; flag it in the findings.
+  say little; flag it in the findings. Testing the own team gives I, not R.
 - **Leading questions** in the script. Re-read every question: does it
   suggest an answer?
 - **Tasks the prototype can't support** produce fake failures. Check
@@ -111,7 +117,7 @@ customer), **major** (slowed down, confused, needed help), **minor**
 - **Small samples are qualitative.** With 5 people, report counts ("3 of
   5"), not percentages or statistics.
 - **Invented results.** Never fill in missing notes or "typical" user
-  reactions.
+  reactions. Quotes in findings carry `[R: P1, <date>]` or `[I: <name>]`.
 
 ## Verification
 

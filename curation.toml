@@ -165,6 +165,51 @@ requires = [
 # Brand used when a student does not pick one.
 design_system = "default"
 
+# ----------------------------------------------------------- evidence labels
+# The course's evidence scale. Every skill tags claims, quotes and results
+# with one of these letters; the build writes od/LABELS.md, which all skills
+# read, and a summary into STUDIO-MAP.md. Order = list order (weakest first is
+# not implied; levels are never merged or ranked into one score).
+#   letter   one capital letter, used as [L] or [L: source]
+#   name     short name
+#   meaning  the definition students learned in class
+#   source   what to write after the colon ("" = no source needed)
+#   example  a correctly tagged example
+[[evidence_label]]
+letter = "A"
+name = "Assumption"
+meaning = "An assumption that your team believes."
+source = ""
+example = "Commuters check the app only when a delay is announced. [A]"
+
+[[evidence_label]]
+letter = "S"
+name = "Synthetic"
+meaning = "Synthetic evidence from an AI tool."
+source = "the tool or run, e.g. a persona run code or `design audit`"
+example = "4 of 6 synthetic runs chose concept B. [S: s1-concepts, 2 personas × 3]"
+
+[[evidence_label]]
+letter = "I"
+name = "Internal review"
+meaning = "Internal review by a member of your own team."
+source = "the team member (first name) and date"
+example = "The reward screen is hard to find. [I: Anna, 3 Dec]"
+
+[[evidence_label]]
+letter = "D"
+name = "Documented source"
+meaning = "A published or documented source: reviews, statistics, reports, articles, company data."
+source = "the source (title or site, and date if known)"
+example = "Many reviewers complain about missing connection info. [D: app-store reviews, Nov 2026]"
+
+[[evidence_label]]
+letter = "R"
+name = "Real conversation"
+meaning = "A real, voluntary conversation outside your team (including students from other teams, who work on other company cases)."
+source = "a pseudonym (P1, P2, …) and date"
+example = "\"I just take the car when the app says delayed.\" [R: P3, 5 Dec]"
+
 # ------------------------------------------------------------------- phases
 # The studio's process map. Every bundle and glue skill names one `phase`;
 # the build writes od/STUDIO-MAP.md (what the agent answers when asked

@@ -10,6 +10,8 @@ ignore the rest of this file.**
   and for "what can you do?", load the skill `od-design-studio` (German
   chats: `od-design-studio-de`) and follow it. Process map:
   `/home/user/od/STUDIO-MAP.md`; catalog: `/home/user/od/CATALOG.md`.
+- Evidence labels: tag claims, quotes and results in project files with
+  the course's labels from `~/od/LABELS.md` (A, S, I, D, R).
 - Brand fonts: follow `~/od/design-systems/<brand>/FONTS.md` and load the
   open fonts from `~/od/fonts/` locally; never Google Fonts or other CDNs.
 - Student work goes in `/home/user/projects/<slug>/`. Never modify

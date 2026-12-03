@@ -89,6 +89,8 @@ class StatsTests(unittest.TestCase):
             self.assertIn("rejecter: 1 of 3 planned runs completed", text)
             self.assertIn("one Persona model", text)
             self.assertTrue(st["synthetic"])
+            self.assertEqual(st["evidence_label"], "S")
+            self.assertTrue(st["sample"].startswith("[S: s1]"))
             md = pl.render_stats_md(st)
             self.assertIn("SYNTHETIC", md)
             self.assertIn("A: 2 of 3", md)

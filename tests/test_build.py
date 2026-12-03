@@ -87,6 +87,25 @@ class BuildTests(unittest.TestCase):
                 for name, typ in re.findall(r"{{\s*([^|}\s]+)\s*\|\s*([a-z-]+)", p["content"]):
                     self.assertIn(typ, {"text", "textarea", "select", "number", "checkbox", "date", "url"}, name)
 
+    def test_evidence_labels(self):
+        """LABELS.md lists the configured scale; no skill or prompt uses an undefined
+        bracket label, and the retired authorship tags are gone."""
+        labels = (self.od / "LABELS.md").read_text(encoding="utf-8")
+        letters = [l.letter for l in self.cur.evidence_labels]
+        for l in self.cur.evidence_labels:
+            self.assertIn(f"| **{l.letter}** | {l.name} |", labels)
+        allowed = set(letters)
+        texts = {p.relative_to(ROOT): p.read_text(encoding="utf-8") for p in (ROOT / "glue").rglob("*.md")}
+        texts[Path("prompts.json")] = (self.out / "openwebui" / "prompts.json").read_text(encoding="utf-8")
+        for name, text in texts.items():
+            with self.subTest(file=str(name)):
+                for letter in re.findall(r"`\[([A-Z])(?:[:\]])", text):
+                    self.assertIn(letter, allowed, f"undefined evidence label [{letter}]")
+                self.assertNotIn("`[AI]`", text)
+                self.assertNotRegex(text, r"`\[S\]` student")
+                self.assertNotIn("[synthetic,", text)
+        self.assertIn("LABELS.md", (self.od / "STUDIO-MAP.md").read_text(encoding="utf-8"))
+
     def test_studio_map(self):
         text = (self.od / "STUDIO-MAP.md").read_text(encoding="utf-8")
         built = {p.name for p in self.skill_dirs()}

@@ -81,7 +81,11 @@ once per chat), read the prototype, audit, report, then fix only if asked.
 5. **Score** with `scoring.md`: grade per category, Design Score (A–F) and
    AI Slop Score (A–F, plus a one-line verdict).
 6. **Report.** Write `/home/user/projects/<slug>/design-audit.md`:
-   - Header: page, mode, Design Score, AI Slop Score, date.
+   - Header: page, mode, Design Score, AI Slop Score, date, and the
+     evidence label **`[S: design audit]`** (it is an AI review; see
+     `/home/user/od/LABELS.md`). Leave a column for the team's own verdict
+     on each finding (agree / disagree, by whom), which turns into
+     `[I: <name>]` evidence.
    - Litmus checks (YES/NO) and any hard rejection that applies.
    - Category table: grade and one-line reason.
    - Findings, 5–10, most important first. Each one has impact, category,
@@ -108,8 +112,8 @@ once per chat), read the prototype, audit, report, then fix only if asked.
   checklist flags (for example a typeface on the overused list), it's not a
   finding; at most note it as a deliberate brand choice.
 - **Depth over breadth.** Five well-argued findings beat twenty vague ones.
-- **Prototype context.** Students build demos: placeholder data clearly
-  marked as an example is fine; invented claims presented as fact are a
+- **Prototype context.** Students build demos: placeholder data tagged
+  `[example]` is fine; invented claims presented as fact are a
   content finding.
 - **gstack leftovers** in the references (`$GSTACK_STATE_ROOT`, Aside,
   `$B`, Codex outside voices, regression baselines) are not available here;

@@ -81,6 +81,23 @@ class PhaseTests(unittest.TestCase):
             load(self.BASE + '[[bundle]]\nid = "x"\nkind = "skill"\ncategory = "c"\n')
 
 
+class EvidenceLabelTests(unittest.TestCase):
+    def test_labels(self):
+        c = load('[[evidence_label]]\nletter = "A"\nname = "Assumption"\nmeaning = "m"\n'
+                 '[[evidence_label]]\nletter = "R"\nname = "Real"\nmeaning = "m"\nsource = "pseudonym"\n')
+        self.assertEqual([l.letter for l in c.evidence_labels], ["A", "R"])
+        self.assertEqual(c.evidence_labels[1].source, "pseudonym")
+
+    def test_bad_letter(self):
+        for bad in ('"a"', '"AB"', '""'):
+            with self.subTest(letter=bad), self.assertRaises(curation.CurationError):
+                load(f'[[evidence_label]]\nletter = {bad}\nname = "x"\nmeaning = "m"\n')
+
+    def test_duplicate_letter(self):
+        with self.assertRaises(curation.CurationError):
+            load('[[evidence_label]]\nletter = "A"\nname = "x"\nmeaning = "m"\n' * 2)
+
+
 class ExtractSectionTests(unittest.TestCase):
     def test_section_bounds(self):
         with tempfile.TemporaryDirectory() as d:

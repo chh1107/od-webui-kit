@@ -318,6 +318,8 @@ def build(cur: Curation, out: Path, *, glue_dir: Path | None = None, clean: bool
             _retarget_home(target, cur.home)
 
     (od_root / "CATALOG.md").write_text(render_catalog(report, cur), encoding="utf-8")
+    if cur.evidence_labels:
+        (od_root / "LABELS.md").write_text(render_labels(cur), encoding="utf-8")
     if cur.phases:
         (od_root / "STUDIO-MAP.md").write_text(render_studio_map(report, cur), encoding="utf-8")
         for s in report.skills:
@@ -470,9 +472,62 @@ STUDIO_LIMITS = [
     "No live backend, database, login or real form submissions: prototypes are self-contained HTML/CSS/JS and interactions are simulated.",
     "No image, video or audio generation: visuals are built with CSS, SVG and labelled placeholders, or with images the student uploads.",
     "No real users: the studio prepares tests and analyses notes, but the student runs the sessions (`od-test-plan`). Persona interviews (`od-persona-lab`, run in the Persona model) are synthetic evidence: always labelled, counted across separate runs, and kept apart from real participants.",
-    "No invented facts: market sizes, quotes and traction figures need a source; example values are labelled as examples.",
+    "No invented facts: market sizes, quotes and traction figures need a source and an evidence label; demo values are tagged `[example]`.",
     "No brand fonts: proprietary typefaces are replaced by open look-alikes (see each brand's `FONTS.md`).",
 ]
+
+
+def render_labels(cur: Curation) -> str:
+    """od/LABELS.md: the course's evidence scale and how every skill applies it."""
+    letters = [l.letter for l in cur.evidence_labels]
+    lines = [
+        "# Evidence labels",
+        "",
+        "Every claim, quote and result in a student's project files carries one of",
+        "these labels, so anyone can see where it comes from. They are the labels",
+        "the students learned in class; use exactly these letters.",
+        "",
+        "| Label | Name | Meaning | Name the source |",
+        "|---|---|---|---|",
+    ]
+    for l in cur.evidence_labels:
+        src = l.source or "no source needed"
+        lines.append(f"| **{l.letter}** | {l.name} | {l.meaning} | {src} |")
+    lines += ["", "Examples:", ""]
+    lines += [f"- {l.example}" for l in cur.evidence_labels if l.example]
+    lines += [
+        "",
+        "## Rules",
+        "",
+        f"1. **Format:** `[{letters[0]}]`, or `[L: source]` for labels that name a source,",
+        "   for example `[" + next((l.letter for l in cur.evidence_labels if l.source), "S") + ": …]`. Put the label right after the claim.",
+        "2. **Pick the label of the actual source**, not the one you wish it had. Anything",
+        "   the team believes without a source is an assumption. Findings and judgements",
+        "   produced by an AI (persona runs, audits, ratings, summaries) are synthetic.",
+        "   A claim you can't source is not upgraded because it sounds plausible.",
+        "3. **Never merge levels.** Count and report each label separately, side by side:",
+        "   `Desirability: R 3 of 5 · S 4 of 6 runs · I 2 of 3 team members`. Don't add",
+        "   them up, average them or turn them into one score.",
+        "4. **Say which levels support a decision.** In concepts, test findings and the",
+        "   pitch, every key claim shows its labels; a decision backed only by assumptions",
+        "   or synthetic evidence says so.",
+        "5. **Counts, not percentages,** for small samples (\"3 of 5\"), with the sample",
+        "   named.",
+        "6. **Never invent a source.** No made-up quotes, participants, studies or numbers.",
+        "",
+        "## Not evidence labels",
+        "",
+        "- **Who had an idea** (in `ideas.md`, `concepts.md`) goes in an *Origin* column:",
+        "  `team`, `AI` or `team + AI`. Origin says who proposed it, not how well it is",
+        "  supported, so it never uses the letters above.",
+        "- **`[example]`** marks invented demo values in prototypes and decks",
+        "  (\"1,200 users [example]\"). They are placeholders, not claims.",
+        "- **`[NEED: …]`** (copywriting) marks a claim that needs proof before it can stay.",
+        "- **`[Persona: …]`, `[Setup]`, `[Moderator]`, `[Saved]`** in Persona chats show who",
+        "  is speaking.",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def _short(desc: str, n: int = 200) -> str:
@@ -522,6 +577,12 @@ def render_studio_map(report: BuildReport, cur: Curation) -> str:
     if general:
         lines += ["", "## Across all phases", ""]
         lines += [f"- `{s['name']}`: {_short(s['description'], 160)}" for s in general]
+    if cur.evidence_labels:
+        lines += ["", "## Evidence labels", "",
+                  "Claims and results in project files carry the course's evidence labels "
+                  f"(details: `{home}/{cur.od_subdir}/LABELS.md`):", ""]
+        lines += [f"- **{l.letter}** {l.name}: {l.meaning}" for l in cur.evidence_labels]
+        lines += ["", "Levels are reported side by side, never merged. Who had an idea is a separate *Origin* (team / AI)."]
     lines += [
         "",
         "## Good habits",
@@ -550,7 +611,8 @@ def render_catalog(report: BuildReport, cur: Curation) -> str:
         "",
         f"Packaged from Open Design `{(report.source_commit or 'unknown')[:10]}`.",
         "",
-        f"For the process (which phase, what comes next) see `{cur.home}/{cur.od_subdir}/STUDIO-MAP.md`.",
+        f"For the process (which phase, what comes next) see `{cur.home}/{cur.od_subdir}/STUDIO-MAP.md`; "
+        f"for evidence labels, `{cur.home}/{cur.od_subdir}/LABELS.md`.",
         "",
         "## Skills (pick one per artifact)",
         "",

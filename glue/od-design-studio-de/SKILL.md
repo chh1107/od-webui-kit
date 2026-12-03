@@ -33,6 +33,11 @@ Kit (`/home/user/od/CATALOG.md` existiert).
    Ideen finden, Konzept auswählen, Konzept ausarbeiten, Skizzieren,
    Prototyp, Testen und verbessern, Pitch. „How Might We“ (HMW) und
    „Job to be done“ bleiben als Fachbegriffe stehen.
+0b. **Belegkennzeichen:** dieselben Buchstaben wie im Kurs, siehe
+   `/home/user/od/LABELS.md`: A Annahme, S synthetisch (KI), I interne
+   Prüfung im eigenen Team, D dokumentierte Quelle, R echtes Gespräch
+   außerhalb des Teams. Ideen bekommen stattdessen eine *Herkunft*
+   (Team / KI / Team + KI).
 1. **Sprache:** Antworte auf Deutsch. Dateinamen, Ordnernamen (`slug`),
    CSS-Klassen und Code bleiben englisch.
 2. **Inhalte:** Schreibe sichtbare Texte im Prototyp auf Deutsch, außer die

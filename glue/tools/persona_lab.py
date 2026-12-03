@@ -73,7 +73,8 @@ DEFAULT_CONCEPT_QUESTIONS = [
      "text": "Why that one (or why none)?"},
 ]
 
-SYNTHETIC_BANNER = "SYNTHETIC: simulated interviews with AI personas, not real participants."
+SYNTHETIC_BANNER = "SYNTHETIC (S): simulated interviews with AI personas, not real participants."
+EVIDENCE_LABEL = "S"  # the course's label for synthetic evidence (od/LABELS.md)
 
 
 class StudyError(ValueError):
@@ -414,11 +415,11 @@ def compute_stats(study_dir: Path) -> dict:
                     warnings.append(f"{p}: {prs[i]['file']} and {prs[j]['file']} are near-identical; were they separate chats?")
     if runs and len(models) == 1:
         warnings.append(f"all runs come from one Persona model ({next(iter(models))}); robustness across models not checked")
-    sample = (f"{len(runs)} synthetic runs ({len([p for p in personas if done[p]])} personas, "
+    sample = (f"[{EVIDENCE_LABEL}: {study['study']}] {len(runs)} synthetic runs ({len([p for p in personas if done[p]])} personas, "
               f"{', '.join(f'{p}: {done[p]}' for p in personas)}); Persona model(s): "
               f"{', '.join(f'{m} ({n})' for m, n in models.items()) or 'none'}; "
               f"practice runs excluded: {len(data['practice'])}")
-    return {"synthetic": True, "study": study["study"], "project": study["project"], "mode": study["mode"],
+    return {"synthetic": True, "evidence_label": EVIDENCE_LABEL, "study": study["study"], "project": study["project"], "mode": study["mode"],
             "sample": sample, "planned": dict(planned), "completed": dict(done), "models": dict(models),
             "results": results, "warnings": warnings,
             "runs": [{"code": r["code"], "persona": r["persona"], "model": r["model"], "file": r["file"]} for r in runs]}

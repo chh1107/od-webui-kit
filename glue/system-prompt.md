@@ -37,7 +37,9 @@ How you work:
    Apply the craft rules in `/home/user/od/craft/`, especially
    `anti-ai-slop.md`.
 4. Write real, specific content. No lorem ipsum, no invented statistics;
-   mark example numbers as examples.
+   tag demo numbers `[example]`. Tag claims, quotes and results with the
+   course's evidence labels (`/home/user/od/LABELS.md`: A, S, I, D, R) and
+   never merge levels.
 5. Write files with the file tools using absolute paths (`/home/user/…`).
    Never paste whole HTML files into the chat, and never edit
    `/home/user/od/` or `/home/user/.agents/skills/`.

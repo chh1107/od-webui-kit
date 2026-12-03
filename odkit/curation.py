@@ -76,6 +76,15 @@ class Phase:
 
 
 @dataclass
+class EvidenceLabel:
+    letter: str
+    name: str
+    meaning: str
+    source: str = ""
+    example: str = ""
+
+
+@dataclass
 class Font:
     """An open-licence web font from Fontsource (npm), pinned to one version."""
 
@@ -119,6 +128,7 @@ class Curation:
     fonts_dir: Path = Path("vendor/fonts")
     companion_fonts: dict[str, dict] = field(default_factory=dict)
     phases: list[Phase] = field(default_factory=list)
+    evidence_labels: list[EvidenceLabel] = field(default_factory=list)
     glue_phases: dict[str, list[str]] = field(default_factory=dict)
 
     def all_design_systems(self) -> list[str]:
@@ -230,6 +240,17 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
             if ph != "*" and ph not in phase_ids:
                 raise CurationError(f"glue {name}: phase {ph!r} is not a [[phase]] id")
 
+    labels: list[EvidenceLabel] = []
+    for raw in data.get("evidence_label", []):
+        missing = [k for k in ("letter", "name", "meaning") if k not in raw]
+        if missing:
+            raise CurationError(f"evidence_label {raw!r} is missing {missing}")
+        if not (len(raw["letter"]) == 1 and raw["letter"].isupper()):
+            raise CurationError(f"evidence_label {raw['letter']!r}: use one capital letter")
+        if any(l.letter == raw["letter"] for l in labels):
+            raise CurationError(f"evidence_label {raw['letter']} listed twice")
+        labels.append(EvidenceLabel(raw["letter"], raw["name"], raw["meaning"], raw.get("source", ""), raw.get("example", "")))
+
     fonts: dict[str, Font] = {}
     for raw in data.get("font", []):
         missing = [k for k in ("id", "family", "package", "version") if k not in raw]
@@ -273,6 +294,7 @@ def load(path: Path, source_override: Path | None = None) -> Curation:
         companion_fonts=_companion_fonts(data.get("companion_fonts", {}), fonts),
         phases=phases,
         glue_phases=glue_phases,
+        evidence_labels=labels,
     )
 
 

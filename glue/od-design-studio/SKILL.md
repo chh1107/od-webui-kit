@@ -56,6 +56,7 @@ orientation for all phases (step 0) and the build workflow
 | What | Where |
 |---|---|
 | Process map (phases, outputs, limits) | `/home/user/od/STUDIO-MAP.md` |
+| Evidence labels (A / S / I / D / R) | `/home/user/od/LABELS.md` |
 | Everything available | `/home/user/od/CATALOG.md` |
 | Template skills | `od-*` skills (`view_skill`), files under `/home/user/.agents/skills/od-*/` |
 | Brand design systems | `/home/user/od/design-systems/<brand>/{USAGE.md,DESIGN.md,tokens.css,FONTS.md}` |
@@ -85,7 +86,12 @@ orientation for all phases (step 0) and the build workflow
 4. **After every step,** name the next phase and give one request that
    would start it, for example: "Next: *Select a concept*. Say 'help me
    cluster and rate my ideas'."
-5. **Don't skip ahead unasked.** If the student is ideating, don't offer a
+5. **Evidence labels.** In every project file, tag claims, quotes and
+   results with the course's labels from `LABELS.md` (A assumption,
+   S synthetic, I internal review, D documented source, R real
+   conversation), report levels side by side and never merge them.
+   Who had an idea is an *Origin* (team / AI), not a label.
+6. **Don't skip ahead unasked.** If the student is ideating, don't offer a
    pitch deck. If they ask to jump (prototype without a concept), do it,
    and mention once what the skipped phase would have given them.
 
@@ -149,8 +155,8 @@ orientation for all phases (step 0) and the build workflow
 6. **Write the files** with `write_file`: start from the skill's seed in
    `assets/` when it has one (copy it into the project folder first), and
    fill every section with real, specific content. No lorem ipsum. Don't
-   invent statistics; use clearly labelled example values instead
-   ("Example: 1,200 users").
+   invent statistics. Demo values in prototypes get the tag `[example]`
+   ("1,200 users [example]"); real claims carry their evidence label.
 7. **Preview.** Run `curl -sI http://localhost:8080/` with `run_command`. If
    nothing answers, start
    `python3 -m http.server 8080 --directory ~/projects` without

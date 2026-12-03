@@ -44,7 +44,7 @@ Methods: {{methods | select:options=["Pick suitable methods for me","Crazy 8s","
 Team size: {{team | number:min=1:max=8:default=1}}
 Target number of ideas: {{count | number:min=10:max=50:default=20}}
 
-Ask for my ideas before adding yours, and tag who had which idea. No judging yet. Save `ideas.md` as we go."""
+Ask for my ideas before adding yours, and record each idea's origin (team / AI / team + AI). No judging yet. Save `ideas.md` as we go."""
 
 [[prompt]]
 command = "od-select"
@@ -62,7 +62,7 @@ content = """Load the skill `od-persona-lab` and do step 1 (build situation pers
 Evidence I have (optional, paste reviews, notes or quotes):
 {{evidence | textarea:placeholder="Paste anything real you know about these customers"}}
 
-Propose 3–4 situation personas plus one rejecter, tag every trait as evidence or assumption, and save `personas/personas.md`."""
+Propose 3–4 situation personas plus one rejecter, tag every trait with an evidence label (A, D, R, I or S, see `~/od/LABELS.md`), and save `personas/personas.md`."""
 
 [[prompt]]
 command = "od-persona-study"
@@ -86,7 +86,7 @@ content = """Load the skill `od-persona-lab` and do step 3 (status) for the stud
 command = "od-persona-debrief"
 name = "Personas: analyse the synthetic runs"
 phase = "select"
-content = """Load the skill `od-persona-lab` and do step 4 (analyse) for the study `{{study | text:placeholder="e.g. s1-concepts":required}}` in the project `{{slug | text:required}}`. Code the text answers, run `persona_lab.py stats`, and write `synthesis.md` with the SYNTHETIC label, the sample line, counts and warnings."""
+content = """Load the skill `od-persona-lab` and do step 4 (analyse) for the study `{{study | text:placeholder="e.g. s1-concepts":required}}` in the project `{{slug | text:required}}`. Code the text answers, run `persona_lab.py stats`, and write `synthesis.md` labelled S (synthetic), with the sample line, counts and warnings."""
 
 [[prompt]]
 command = "od-persona-run"

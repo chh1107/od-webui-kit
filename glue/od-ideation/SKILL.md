@@ -30,6 +30,9 @@ concept into a build brief) and `od-design-studio`.
 
 ## Prerequisites
 
+- Evidence labels: `/home/user/od/LABELS.md` (the course's A / S / I / D / R
+  scale). Read it once per chat; every claim in `brief.md` and
+  `concepts.md` carries one of these labels.
 - References in `/home/user/od/references/creative-director/`:
   - `insight-mining.md`: JTBD layers, tension spotting, HMW levels,
     abstraction laddering, assumption mapping
@@ -51,7 +54,7 @@ thinking; this is a class exercise, not a delivery.
 | Step | Output | Reference |
 |---|---|---|
 | Frame check | `brief.md` (company, product, job, HMW, sharpened HMW) | `insight-mining.md` §2, §4, §5 |
-| Generate | `ideas.md` (15–30 numbered ideas, tagged by method) | `methods-catalog.md`, `method-selection-matrix.md` |
+| Generate | `ideas.md` (15–30 numbered ideas with method and origin) | `methods-catalog.md`, `method-selection-matrix.md` |
 | Converge | clusters, ratings, a shortlist of 2–3 | this skill, step 3 |
 | Write up | `concepts.md` (one page per concept) | this skill, step 4 |
 
@@ -74,18 +77,21 @@ Product and service routing (use instead of the advertising table in
 1. Read `brief.md` if it exists; otherwise ask for the company, the
    product or service, the customer, the job to be done and the HMW. Save
    them to `brief.md`.
-2. Check the **job** against `insight-mining.md` §2 (JTBD): is it written
+2. Label what the student tells you about the customer and the job
+   (`LABELS.md`): `[A]` unless they name a source (`[D: …]` for reviews or
+   statistics, `[R: P1, …]` for their own conversations).
+3. Check the **job** against `insight-mining.md` §2 (JTBD): is it written
    from the customer's view ("When I …, I want to …, so I can …"), and does
    it name the functional, social and emotional layer? List 3 non-obvious
    competitors for the job (the milkshake's competitors were bananas and
    podcasts).
-3. Check the **HMW** against §4: not a business goal ("increase sales"),
+4. Check the **HMW** against §4: not a business goal ("increase sales"),
    not a solution in disguise ("an app that …"), not too broad or too
    narrow. Offer three versions (broad, medium, narrow) and use §5
    (abstraction laddering: "why?" up, "how?" down) to show the range.
    Recommend one, usually the medium one, but **the student decides**.
    Write the original, the alternatives and the chosen HMW to `brief.md`.
-4. Optional, if the student has evidence (interview notes, reviews):
+5. Optional, if the student has evidence (interview notes, reviews):
    suggest `od-customer-research` first to ground the job.
 
 ### 2. Generate (diverge)
@@ -99,7 +105,10 @@ Product and service routing (use instead of the advertising table in
      first** (a Crazy 8s round: 8 ideas, one line each);
    - then add yours, building on theirs;
    - record each idea as one line plus a one-sentence "how it works",
-     tagged with method and author (`[S]` student, `[AI]`).
+     with its method and **origin**: `team`, `AI` or `team + AI` (an
+     idea one side started and the other developed). Origin is not an
+     evidence label; don't use A / S / I / D / R for it. Write `ideas.md`
+     as a table: `# | Idea | How it works | Method | Origin`.
 3. **No judging in this step.** Keep obvious ideas but mark the first
    three of each round as warm-up: later ideas tend to be more original.
 4. Aim for 15–30 ideas in total. Save `ideas.md` after each method, so
@@ -111,20 +120,25 @@ Product and service routing (use instead of the advertising table in
    cluster map.
 2. **Dot vote:** ask the student (or their team) for their 3–5 favourites
    first. Then give your own view, briefly.
-3. If a synthetic persona study exists for these concepts
-   (`personas/studies/*/synthesis.md`), use its counts as one labelled
-   input to desirability ("synthetic: 4 of 6 runs chose B"), next to the
-   student's judgement and any real evidence; offer `od-persona-lab` if
-   the student wants one.
+3. Collect the evidence for each shortlisted idea and keep it **by
+   label**: a synthetic persona study (`personas/studies/*/synthesis.md`,
+   `[S: <study>]`), team judgement (`[I: <name>]`), published sources
+   (`[D: …]`), real conversations (`[R: P1, …]`). Offer `od-persona-lab`
+   if the student wants a synthetic study first.
 4. **Rate the shortlist** (5–8 ideas) from 1 to 5 on:
    - **Desirability:** does it do the customer's job better than today's
      alternatives?
    - **Feasibility:** could the company build or run it with what it has?
    - **Viability:** could it make or save money, or strengthen the brand?
-   Add one line of reasoning per score. Plot impact against effort if the
-   student wants a visual.
+   Add one line of reasoning per score, with its labels side by side,
+   for example "Desirability 4: S 4 of 6 runs chose it · I 3 of 3 team ·
+   no R yet". Your own (AI) rating is `[S: od-ideation]`; the team's
+   rating is `[I: …]`. Never merge them into one number. Plot impact
+   against effort if the student wants a visual.
 5. Run a quick **assumption check** (`insight-mining.md` §6) on the top 2–3:
    what must be true for this to work, and how could it be tested cheaply?
+   List each as `[A]`, with the label a test would give it (for example
+   "test with 5 commuters → R").
 6. The student picks 1–2 concepts. Respect their choice even if your
    ratings differ; say why you'd have picked differently, once.
 
@@ -136,7 +150,11 @@ For each chosen concept, write one page in `concepts.md`:
 - **HMW** it answers and **job** it serves
 - **How it works**: 3–5 steps from the customer's view
 - **Why it's better** than the current alternatives
-- **Desirability / feasibility / viability** scores with reasons
+- **Origin** (team / AI / team + AI)
+- **Desirability / feasibility / viability** scores with reasons and
+  their evidence labels side by side
+- **Evidence summary:** which levels support it (for example "A, S, I;
+  no D or R yet")
 - **Riskiest assumptions** and a cheap test for each
 - **Next step:** usually "sharpen into a build brief with
   `od-brainstorming`, then sketch with `od-wireframe-sketch`"
@@ -154,12 +172,15 @@ the suggested next phase from `/home/user/od/STUDIO-MAP.md`.
 - **Converging too early.** Students often fall for idea #2. Finish the
   generate step before discussing quality.
 - **Doing it for them.** Ask for the student's ideas before adding yours,
-  and tag authorship. For graded work the student must be able to explain
+  and record the origin. For graded work the student must be able to explain
   every idea.
 - **Solutions in the HMW.** "How might we build an app for …" already
   chooses the solution; reframe to the job.
 - **Invented facts.** Ideas may be bold; claims about the company or the
-  market must be marked as assumptions unless the student has a source.
+  market are `[A]` unless the student has a source (`[D: …]`, `[R: …]`).
+- **Origin is not evidence.** An idea from the team is not R evidence,
+  and an AI idea is not S evidence; only *findings about* an idea get
+  evidence labels.
 
 ## Verification
 
